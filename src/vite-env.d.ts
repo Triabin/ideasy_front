@@ -21,6 +21,10 @@ interface ViteTypeOptions {
 
 interface ImportMetaEnv {
   readonly VITE_BASE_URL: string
+  /** 百度统计站点 ID，生产构建时由 Vercel 环境变量或本地 .env.production 提供，未配置时 analytics 插件自动跳过 */
+  readonly VITE_BAIDU_TONGJI_ID?: string
+  /** 微软 Clarity 项目 ID，来源同上 */
+  readonly VITE_CLARITY_PROJECT_ID?: string
   // 更多环境变量...
 }
 
