@@ -119,10 +119,7 @@
                 :data-theme="name"
                 :title="`日间主题切换为${name}`"
                 class="btn btn-sm btn-ghost btn-block justify-start normal-case hover:text-black"
-                :class="[
-                  theme.lightThemeName === name ? 'btn-active text-black' : '',
-                  theme.mode === 'dark' ? 'text-white' : '',
-                  ]"
+                :class="calcThemeClass(name, 'light')"
                 @click="changeTheme({ lightThemeName: name })"
             >
               <span class="size-3 rounded-full bg-primary shrink-0"></span>
@@ -139,10 +136,7 @@
                 :data-theme="name"
                 :title="`夜间主题切换为${name}`"
                 class="btn btn-sm btn-ghost btn-block justify-start normal-case hover:text-white"
-                :class="[
-                  theme.darkThemeName === name ? 'btn-active text-white' : '',
-                  theme.mode === 'dark' ? '' : 'text-black',
-                  ]"
+                :class="calcThemeClass(name, 'dark')"
                 @click="changeTheme({ darkThemeName: name })"
             >
               <span class="size-3 rounded-full bg-primary shrink-0"></span>
@@ -198,7 +192,16 @@ const closeThemePanel = () => themePanelOpen.value = false;
 const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') closeThemePanel();
 };
-
+const calcThemeClass = (name: string, themeType: 'light' | 'dark') => {
+  const isDarkType = themeType === 'dark';
+  const selectedTheme = isDarkType ? theme.value.darkThemeName : theme.value.lightThemeName;
+  const isActive = selectedTheme === name;
+  const textColor = isDarkType ? 'text-white' : 'text-black';
+  const reverseTextColor = isDarkType ? 'text-black' : 'text-white';
+  return isActive ? `btn-active ${textColor}`
+    : currRealMode.value === themeType ? textColor
+    : reverseTextColor;
+}
 watch(themePanelOpen, (open) => {
   if (open) {
     document.addEventListener('click', closeThemePanel);
@@ -222,7 +225,6 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown);
 });
 </script>
-
 <style lang="css" scoped>
 .selected {
   background-color: color-mix(in oklab, var(--btn-color, var(--color-base-200)), #000 7%);
