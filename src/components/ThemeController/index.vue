@@ -62,7 +62,10 @@
           @click.stop
       >
         <!-- 弹窗标题 -->
-        <div class="text-sm font-semibold mb-2 text-center">主题设定</div>
+        <div class="text-sm font-semibold mb-2 text-center flex items-center justify-center gap-1">
+          <span>主题设定</span>
+          <button type="button" class="btn btn-xs btn-outline btn-primary rounded-sm" @click="reset">重置</button>
+        </div>
 
         <!-- 主题模式选择 -->
         <div class="flex flex-col gap-2 mb-4">
@@ -174,7 +177,7 @@ const DARK_THEMES = ['dark', 'synthwave', 'halloween', 'forest', 'aqua', 'black'
 
 const event = window.matchMedia("(prefers-color-scheme: dark)");
 const settingsStore = useSettingsStore();
-const { initTheme, toggleTheme, changeTheme } = settingsStore;
+const { initTheme, toggleTheme, changeTheme, reset } = settingsStore;
 const theme = toRef(settingsStore, 'theme');
 const currRealMode = toRef(settingsStore, 'currRealMode');
 
