@@ -1,6 +1,10 @@
 import { type App } from 'vue';
 import { type RouteLocationNormalizedGeneric } from 'vue-router';
 
+// 百度统计站点ID
+const BAIDU_TONGJI_ID = '29527bf0314d559f89405f0955c7ba30'
+// 微软Clarity项目ID
+const CLARITY_PROJECT_ID = 'z1n48evaaa'
 /** Clarity 异步队列函数类型：官方脚本加载完成前，调用先缓存在 q 中，加载后由其回放 */
 type ClarityQueueFn = ((...args: any[]) => void) & { q?: unknown[][] };
 export default {
@@ -9,25 +13,21 @@ export default {
     if (!import.meta.env.PROD) return;
     // 2、注入百度统计脚本
     const baiduTj = () => {
-      const id = import.meta.env.VITE_BAIDU_TONGJI_ID;
-      if (!id) return;
       window._hmt = window._hmt || [];
       const hm = document.createElement('script');
-      hm.src = `https://hm.baidu.com/hm.js?${id}`;
+      hm.src = `https://hm.baidu.com/hm.js?${BAIDU_TONGJI_ID}`;
       document.head.appendChild(hm);
     };
     baiduTj();
     // 3、注入微软Clarity脚本
     const clarityAnalytic = () => {
-      const id = import.meta.env.VITE_CLARITY_PROJECT_ID;
-      if (!id) return;
       const queue: unknown[][] = [];
       const clarity = ((...args: any[]) => queue.push(args)) as ClarityQueueFn;
       clarity.q = queue;
       window.clarity = clarity;
       const script = document.createElement('script');
       script.async = true;
-      script.src = `https://www.clarity.ms/tag/${id}`;
+      script.src = `https://www.clarity.ms/tag/${CLARITY_PROJECT_ID}`;
       document.head.appendChild(script);
     };
     clarityAnalytic();
@@ -41,11 +41,11 @@ export default {
 export const setupRouteAnalytics = (to: RouteLocationNormalizedGeneric) => {
   if (!import.meta.env.PROD) return;
   // 1 百度统计：手动推送页面路径
-  if (typeof window !== 'undefined' && import.meta.env.VITE_BAIDU_TONGJI_ID && window._hmt) {
+  if (typeof window !== 'undefined' && window._hmt) {
     window._hmt?.push(['_trackPageview', to.fullPath || '']);
   }
   // 2 微软 Clarity：Clarity 通常会自动监听 history.pushState，但为了保险起见，或者如果需要传递自定义数据，可以手动触发
-  if (typeof window !== 'undefined' && import.meta.env.VITE_CLARITY_PROJECT_ID && window.clarity) {
+  if (typeof window !== 'undefined' && window.clarity) {
     // 可选：给 Clarity 传递当前路由的名称或元数据，方便在后台筛选
     window.clarity('set', 'page_route', to.name?.toString() || to.path || '');
   }
