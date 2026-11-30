@@ -38,7 +38,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/ideasy-front
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/ideasy
           tags: |
             # 1. 使用 Git Tag 名称作为镜像标签 (例如: v1.0.0)
             type=ref,event=tag
