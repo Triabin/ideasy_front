@@ -1,0 +1,27 @@
+# 依赖与构建产物（镜像内会重新 install / build）
+node_modules
+dist
+dist-ssr
+
+# 版本控制与编辑器
+.git
+.gitattributes
+.gitignore
+.vscode
+.idea
+*.iml
+
+# 文档与部署平台配置（镜像内用不到）
+README.md
+doc-images
+vercel.json
+CNAME
+
+# 日志与本地环境文件
+*.log
+.env
+.env.*
+
+# Docker 自身
+Dockerfile
+.dockerignore

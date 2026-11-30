@@ -5,6 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-favicon/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>灵光</title>
+    <!-- 运行时配置：先于 main.ts（defer 模块）执行，Docker 部署时该文件由容器启动脚本生成 -->
+    <script src="/env.js"></script>
   </head>
   <body>
     <div id="app"></div>

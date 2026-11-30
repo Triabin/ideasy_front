@@ -50,6 +50,16 @@ interface Date {
 interface Window {
   _hmt?: any[] // 百度统计
   clarity?: (...args: any[]) => void // 微软 Clarity
+  /**
+   * 运行时分析配置，由 public/env.js 注入；Docker 部署时容器启动脚本会根据
+   * BAIDU_TONGJI_ID / CLARITY_PROJECT_ID 环境变量重新生成，非空值优先于构建期 VITE_ 变量
+   */
+  __APP_ENV__?: {
+    /** 百度统计站点ID */
+    BAIDU_TONGJI_ID?: string;
+    /** 微软Clarity项目ID */
+    CLARITY_PROJECT_ID?: string;
+  };
 }
 
 interface Window {

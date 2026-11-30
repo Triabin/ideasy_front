@@ -1,26 +1,31 @@
 import { type App } from 'vue';
 import { type RouteLocationNormalizedGeneric } from 'vue-router';
 
+/**
+ * 运行时配置：由 public/env.js 注入（Docker 部署时容器启动脚本会根据
+ * BAIDU_TONGJI_ID / CLARITY_PROJECT_ID 环境变量重新生成该文件）。
+ * 运行时值非空则优先生效，否则回退到构建期的 VITE_ 环境变量（如 Vercel 部署）。
+ */
+const runtimeEnv = window.__APP_ENV__ ?? {};
 // 百度统计站点ID
-const BAIDU_TONGJI_ID = import.meta.env.VITE_BAIDU_TONGJI_ID;
+const BAIDU_TONGJI_ID = runtimeEnv.BAIDU_TONGJI_ID || import.meta.env.VITE_BAIDU_TONGJI_ID;
 // 微软Clarity项目ID
-const CLARITY_PROJECT_ID = import.meta.env.VITE_CLARITY_PROJECT_ID;
+const CLARITY_PROJECT_ID = runtimeEnv.CLARITY_PROJECT_ID || import.meta.env.VITE_CLARITY_PROJECT_ID;
 /** Clarity 异步队列函数类型：官方脚本加载完成前，调用先缓存在 q 中，加载后由其回放 */
 type ClarityQueueFn = ((...args: any[]) => void) & { q?: unknown[][] };
 export default {
   install(_: App) {
     // 1、PROD 排除 pnpm dev；域名白名单排除本地 pnpm preview（它也是生产构建）
     if (!import.meta.env.PROD) return;
-    // 2、注入百度统计脚本
-    const baiduTj = () => {
+    // 2、注入百度统计脚本（未配置站点ID则不开启）
+    if (BAIDU_TONGJI_ID) {
       window._hmt = window._hmt || [];
       const hm = document.createElement('script');
       hm.src = `https://hm.baidu.com/hm.js?${BAIDU_TONGJI_ID}`;
       document.head.appendChild(hm);
-    };
-    baiduTj();
-    // 3、注入微软Clarity脚本
-    const clarityAnalytic = () => {
+    }
+    // 3、注入微软Clarity脚本（未配置项目ID则不开启）
+    if (CLARITY_PROJECT_ID) {
       const queue: unknown[][] = [];
       const clarity = ((...args: any[]) => queue.push(args)) as ClarityQueueFn;
       clarity.q = queue;
@@ -29,8 +34,7 @@ export default {
       script.async = true;
       script.src = `https://www.clarity.ms/tag/${CLARITY_PROJECT_ID}`;
       document.head.appendChild(script);
-    };
-    clarityAnalytic();
+    }
   }
 }
 

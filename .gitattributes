@@ -1,0 +1,5 @@
+# 容器内执行的脚本与配置模板必须使用 LF 换行，
+# 否则 Windows 检出后 nginx 镜像里的 sh 会解析失败
+docker/15-inject-analytics-env.sh text eol=lf
+docker/nginx.conf.template text eol=lf
+public/env.js text eol=lf

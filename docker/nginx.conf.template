@@ -1,0 +1,37 @@
+server {
+    # ${PORT} 由官方 nginx 镜像启动时的 envsubst 模板机制替换为真实环境变量（默认 3000）；
+    # $uri 等 nginx 内置变量不在环境变量中，不会被误替换
+    listen ${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # gzip 压缩，加快首屏加载
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # 运行时分析配置，禁止缓存：改环境变量重启容器后立即生效
+    location = /env.js {
+        add_header Cache-Control "no-store";
+    }
+
+    # SPA 入口不缓存，保证发版后用户能拿到新的资源清单
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # Vite 产物文件名带内容 hash，可放心长缓存
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # 静态资源回退 + SPA 路由（hash 模式）兜底
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
