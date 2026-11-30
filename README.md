@@ -6,7 +6,7 @@
 
 ## 效果预览
 
-[首页](https://ideasy.triabin.cn/#/home)
+[首页](https://ideasy.triabin.cn/home)
 
 ![首页](doc-images/ideasy-index.png)
 
@@ -35,17 +35,36 @@ pnpm dev
 | `BAIDU_TONGJI_ID` | 百度统计站点ID，传入则开启百度统计 | 空（不开启） |
 | `CLARITY_PROJECT_ID` | 微软 Clarity 项目ID，传入则开启 Clarity 页面热力统计 | 空（不开启） |
 
-```shell
-# 构建镜像
-docker build -t ideasy-front .
+推送 `v*` 标签后，GitHub Actions 会自动构建并发布镜像到 Docker Hub（`triabin/ideasy`）。
 
-# 运行：宿主机 8080 -> 容器 3000（默认端口），按需传入统计ID
-docker run -d --name ideasy -p 8080:3000 \
+```shell
+docker run -d \
+  --name ideasy \
+  --restart unless-stopped \
+  -p {宿主机端口}:3000 \
+  -e PORT=3000 \
   -e BAIDU_TONGJI_ID=你的百度统计站点ID \
   -e CLARITY_PROJECT_ID=你的Clarity项目ID \
-  ideasy-front
-
-# 也可以修改容器内监听端口（PORT），映射保持一致即可
-docker run -d --name ideasy -p 8080:8080 -e PORT=8080 ideasy-front
+  triabin/ideasy:latest
 ```
 
+docker-compose部署配置：
+
+```yaml
+services:
+  ideasy:
+    container_name: ideasy
+    image: triabin/ideasy:latest
+    ports:
+      # 宿主机 {宿主机端口} -> 容器 3000（镜像默认端口）
+      - "{宿主机端口}:3000"
+    environment:
+      # 容器内 nginx 监听端口，需与上面映射的容器侧端口保持一致，默认 3000
+      - PORT=3000
+      # 统计ID，留空则不开启对应统计，无需重新构建镜像
+      - BAIDU_TONGJI_ID=你的百度统计站点ID
+      - CLARITY_PROJECT_ID=你的Clarity项目ID
+    restart: unless-stopped
+```
+
+镜像标签说明：`latest` 为最近一次 tag 构建，`v1.0.0` 形式的标签对应具体版本，短 Commit SHA 标签可精确追溯某次构建。
