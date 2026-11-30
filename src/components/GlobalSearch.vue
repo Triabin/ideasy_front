@@ -44,7 +44,7 @@
             aria-label="搜索关键词"
             @keydown="onInputKeydown"
         />
-        <kbd class="kbd kbd-sm shrink-0">esc</kbd>
+        <kbd v-if="osType === 'Windows' || osType === 'Linux' || osType === 'MacOS'" class="kbd kbd-sm shrink-0">esc</kbd>
       </div>
 
       <!-- 搜索结果 -->
@@ -82,10 +82,12 @@
 
       <!-- 操作提示 -->
       <div class="flex items-center gap-4 px-4 py-2.5 border-t border-base-200 text-xs opacity-60">
-        <span class="flex items-center gap-1">
+        <span v-if="osType === 'Windows' || osType === 'Linux' || osType === 'MacOS'" class="flex items-center gap-1">
           <kbd class="kbd kbd-xs">↑</kbd><kbd class="kbd kbd-xs">↓</kbd> 选择
         </span>
-        <span class="flex items-center gap-1"><kbd class="kbd kbd-xs">↵</kbd> 打开</span>
+        <span v-if="osType === 'Windows' || osType === 'Linux' || osType === 'MacOS'" class="flex items-center gap-1">
+          <kbd class="kbd kbd-xs">↵</kbd> 打开
+        </span>
         <span class="ml-auto">{{ results.length }} 个结果</span>
       </div>
     </div>

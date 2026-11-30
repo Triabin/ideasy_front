@@ -123,12 +123,16 @@ export interface QueryResult {
   ganzhi: string;
 }
 
-/** 正统主要王朝，用于多政权并存时主年号的排序 */
-const MAJOR_DYNASTIES = new Set([
+/** 正统王朝序列（按历史先后），用于多政权并存时决定主年号 */
+const ORTHODOX_DYNASTIES = [
   '西汉', '新朝', '玄汉', '东汉', '曹魏', '蜀汉', '孙吴', '西晋', '东晋',
   '隋', '唐', '武周', '后梁', '后唐', '后晋', '后汉', '后周',
   '北宋', '南宋', '元', '明', '清'
-]);
+];
+
+/** 正统序号：越小越正统；割据政权不在表中，排在最后 */
+const ORTHODOX_RANK = new Map(ORTHODOX_DYNASTIES.map((dynasty, index) => [dynasty, index]));
+const orthodoxRankOf = (dynasty: string) => ORTHODOX_RANK.get(dynasty) ?? Number.MAX_SAFE_INTEGER;
 
 /** 年号纪年起点：汉武帝建元元年（公元前 140 年）正月初一 */
 const EARLIEST: DatePoint = { y: -139, m: 1, d: 1 };
@@ -280,9 +284,9 @@ export function findEraStart(bc: boolean, year: number, month: number, day: numb
       continue;
     }
     const toBest = cmpDate(e.start, best.start);
-    // 取方向上最接近的一个；起始日相同时优先主要王朝
+    // 取方向上最接近的一个；起始日相同时优先正统序列靠前的政权
     if ((dir === -1 ? toBest > 0 : toBest < 0)
-      || (toBest === 0 && MAJOR_DYNASTIES.has(e.dynasty) && !MAJOR_DYNASTIES.has(best.dynasty))) {
+      || (toBest === 0 && orthodoxRankOf(e.dynasty) < orthodoxRankOf(best.dynasty))) {
       best = e;
     }
   }
@@ -350,10 +354,10 @@ export function queryNianHao(bc: boolean, year: number, month: number, day: numb
       primaries.push(list[list.length - 1]);
       alternatives.push(...list.slice(0, -1));
     });
-    // 主要王朝优先，其次按起始时间排列
+    // 正统序列靠前者优先（如明清并立时以明为主），而非单纯比较起始时间；同序列或均为割据政权时，再按起始时间排列
     primaries.sort((a, b) => {
-      const majorDiff = Number(MAJOR_DYNASTIES.has(b.dynasty)) - Number(MAJOR_DYNASTIES.has(a.dynasty));
-      return majorDiff !== 0 ? majorDiff : cmpDate(a.start, b.start);
+      const rankDiff = orthodoxRankOf(a.dynasty) - orthodoxRankOf(b.dynasty);
+      return rankDiff !== 0 ? rankDiff : cmpDate(a.start, b.start);
     });
     alternatives.sort((a, b) => cmpDate(a.start, b.start));
     return {
