@@ -246,10 +246,11 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import Copy from '@/components/icons/Copy.vue';
 import Copied from '@/components/icons/Copied.vue';
 import { copyText, popupToast } from '@/common/utils.ts';
+import useAppDataStore from '@/stores/appData';
 import {
   FORMAT_PRESETS,
   describeDiff,
@@ -392,58 +393,27 @@ const dtError = computed(() => {
   return '日期时间与格式不匹配，请检查两者是否对应';
 });
 
-/* ------------------------- 格式历史记录（本地存储，最多 5 条） ------------------------- */
-const CUSTOM_FORMAT_HISTORY_KEY = 'timestampCvter:custom-formats';
-const DT_FORMAT_HISTORY_KEY = 'timestampCvter:datetime-formats';
-const FORMAT_HISTORY_MAX = 5;
-
-const readFormatHistory = (key: string): string[] => {
-  try {
-    const stored = JSON.parse(localStorage.getItem(key) ?? '[]');
-    return Array.isArray(stored)
-      ? stored.filter((item): item is string => typeof item === 'string').slice(0, FORMAT_HISTORY_MAX)
-      : [];
-  } catch {
-    return [];
-  }
-};
-
-const writeFormatHistory = (key: string, list: string[]) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(list));
-  } catch {
-    // 本地存储不可用时仅保留内存中的记录
-  }
-};
-
-const customFormatHistory = ref<string[]>(readFormatHistory(CUSTOM_FORMAT_HISTORY_KEY));
-const dtFormatHistory = ref<string[]>(readFormatHistory(DT_FORMAT_HISTORY_KEY));
-
-/** 记录一条格式：去重后置顶，最多保留 FORMAT_HISTORY_MAX 条 */
-const rememberFormat = (key: string, history: Ref<string[]>, value: string) => {
-  const format = value.trim();
-  if (!format) return;
-  history.value = [format, ...history.value.filter(item => item !== format)].slice(0, FORMAT_HISTORY_MAX);
-  writeFormatHistory(key, history.value);
-};
-
-const forgetFormat = (key: string, history: Ref<string[]>, value: string) => {
-  history.value = history.value.filter(item => item !== value);
-  writeFormatHistory(key, history.value);
-};
+/* ------------------------- 格式历史记录（Pinia 持久化，最多 5 条） ------------------------- */
+const appData = useAppDataStore();
+const customFormatHistory = computed(() => appData.timestampFormatHistories.custom);
+const dtFormatHistory = computed(() => appData.timestampFormatHistories.datetime);
 
 /** 自定义格式：输入完成即记录 */
 const rememberCustomTemplate = () => {
-  rememberFormat(CUSTOM_FORMAT_HISTORY_KEY, customFormatHistory, customTemplate.value);
-};
+  // 默认格式不记录历史
+  if (customTemplate.value.trim() === 'yyyy-MM-dd HH:mm:ss.SSS') return;
+  appData.pushTimestampFormatHistory('custom', customTemplate.value);
+}
 
 /** 日期时间格式：仅在当前转换成功时记录 */
 const rememberDtFormat = () => {
-  if (dtMs.value !== null) rememberFormat(DT_FORMAT_HISTORY_KEY, dtFormatHistory, dtFormat.value);
+  // 默认格式不记录历史
+  if (dtFormat.value.trim() === 'yyyy-MM-dd HH:mm:ss') return;
+  if (dtMs.value !== null) appData.pushTimestampFormatHistory('datetime', dtFormat.value);
 };
 
-const removeCustomHistory = (item: string) => forgetFormat(CUSTOM_FORMAT_HISTORY_KEY, customFormatHistory, item);
-const removeDtHistory = (item: string) => forgetFormat(DT_FORMAT_HISTORY_KEY, dtFormatHistory, item);
+const removeCustomHistory = (item: string) => appData.removeTimestampFormatHistory('custom', item);
+const removeDtHistory = (item: string) => appData.removeTimestampFormatHistory('datetime', item);
 
 const dtOutItems = computed(() => {
   const ms = dtMs.value;

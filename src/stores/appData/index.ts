@@ -35,6 +35,12 @@ export type CalculatorRecord = {
   result: string;
 };
 
+/** 时间戳转换器格式历史的分类：自定义格式 / 日期时间格式 */
+export type TimestampFormatKind = 'custom' | 'datetime';
+
+/** 每类格式历史最多保留的条数 */
+const TIMESTAMP_FORMAT_HISTORY_MAX = 5;
+
 const useAppDataStore = defineStore('appData', () => {
   /** 颜色转换历史 */
   const cvtColorHistories = ref<string[]>([]);
@@ -107,6 +113,32 @@ const useAppDataStore = defineStore('appData', () => {
    */
   const clearCalculatorHistory = () => calculatorRecords.value = [];
 
+  /** 时间戳转换器格式历史（最新在前） */
+  const timestampFormatHistories = ref<Record<TimestampFormatKind, string[]>>({ custom: [], datetime: [] });
+
+  /**
+   * 记录一条格式历史：去重后置顶，最多保留 5 条
+   * @param kind {TimestampFormatKind} 历史分类
+   * @param format {string} 格式串
+   */
+  const pushTimestampFormatHistory = (kind: TimestampFormatKind, format: string) => {
+    const value = format.trim();
+    if (!value) return;
+    timestampFormatHistories.value[kind] = [
+      value,
+      ...timestampFormatHistories.value[kind].filter(item => item !== value)
+    ].slice(0, TIMESTAMP_FORMAT_HISTORY_MAX);
+  };
+
+  /**
+   * 删除一条格式历史
+   * @param kind {TimestampFormatKind} 历史分类
+   * @param format {string} 要删除的格式串
+   */
+  const removeTimestampFormatHistory = (kind: TimestampFormatKind, format: string) => {
+    timestampFormatHistories.value[kind] = timestampFormatHistories.value[kind].filter(item => item !== format);
+  };
+
   /**
    * 存储转换颜色值
    * @param hex 要记录转换历史的RGB十六进制值
@@ -124,6 +156,7 @@ const useAppDataStore = defineStore('appData', () => {
     cvtColorHistories, pushCvtColorHistory, clearCvtColorHistory,
     passwordGenRecords, pushPasswordGenRecord, removePasswordGenRecord, clearPasswordGenHistory,
     calculatorRecords, pushCalculatorRecord, removeCalculatorRecord, clearCalculatorHistory,
+    timestampFormatHistories, pushTimestampFormatHistory, removeTimestampFormatHistory,
     favoriteTools, toggleFavoriteTool, recentTools, pushRecentTool
   };
 }, { persist: true });
