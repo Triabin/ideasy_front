@@ -47,19 +47,6 @@
             <input type="checkbox" class="toggle toggle-sm" v-model="autoFormat"/>
             <span>实时解析</span>
           </label>
-          <div class="ml-auto flex flex-wrap items-center gap-2">
-            <label class="input input-sm join-item items-center gap-2 w-56">
-              <span class="opacity-75 shrink-0 text-xs cursor-pointer" title="在树形结构中查看指定字段，“$”表示根路径">
-                路径
-              </span>
-              <input type="text" class="grow font-mono text-xs" v-model="queryPath" placeholder="示例：$.users.0.name" @keyup.enter="doQuery"/>
-            </label>
-            <button class="btn btn-sm" @click="doQuery">查询</button>
-            <button class="btn btn-sm btn-ghost" title="上传 .json / .txt 文件" @click="fileRef?.click()">打开文件</button>
-            <input ref="fileRef" type="file" accept=".json,.txt,.log,application/json,text/plain" class="hidden" @change="onFileChange"/>
-            <button class="btn btn-sm btn-ghost" title="从剪贴板粘贴" @click="pasteFromClipboard">粘贴</button>
-            <button class="btn btn-sm btn-ghost" title="清空" @click="clearAll">清空</button>
-          </div>
         </div>
       </div>
     </div>
@@ -69,9 +56,15 @@
       <!-- 输入 -->
       <div class="card bg-base-200 shadow-sm">
         <div class="card-body p-3 gap-2">
-          <div class="flex items-center justify-between">
-            <h2 class="card-title text-base">输入</h2>
-            <span class="text-xs opacity-60 font-mono">{{ inputStats.chars }} 字符 · {{ inputStats.lines }} 行 · {{ formatBytes(inputStats.bytes) }}</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <h2 class="card-title text-base whitespace-nowrap">输入</h2>
+              <button class="btn btn-sm btn-ghost shrink-0 whitespace-nowrap" title="上传 .json / .txt 文件" @click="fileRef?.click()">打开文件</button>
+              <input ref="fileRef" type="file" accept=".json,.txt,.log,application/json,text/plain" class="hidden" @change="onFileChange"/>
+              <button class="btn btn-sm btn-ghost shrink-0 whitespace-nowrap" title="从剪贴板粘贴" @click="pasteFromClipboard">粘贴</button>
+              <button class="btn btn-sm btn-ghost shrink-0 whitespace-nowrap" title="清空" @click="clearAll">清空</button>
+            </div>
+            <span class="text-xs opacity-60 font-mono shrink-0 whitespace-nowrap">{{ inputStats.chars }} 字符 · {{ inputStats.lines }} 行 · {{ formatBytes(inputStats.bytes) }}</span>
           </div>
           <textarea
               v-model="inputText"
@@ -90,25 +83,43 @@
       <!-- 输出 -->
       <div class="card bg-base-200 shadow-sm">
         <div class="card-body p-3 gap-2">
-          <div class="flex items-center justify-between">
-            <h2 class="card-title text-base">
-              输出
-              <span v-if="parsed !== undefined && !parseError" class="badge badge-success badge-sm gap-1">
-                ✓&nbsp;&nbsp;合法
-              </span>
-            </h2>
-            <div class="flex items-center gap-2">
-              <div class="join">
-                <button class="btn btn-xs join-item" :class="{ 'btn-active': viewMode === 'text' }" @click="viewMode = 'text'">文本</button>
-                <button class="btn btn-xs join-item" :class="{ 'btn-active': viewMode === 'tree' }" @click="viewMode = 'tree'" :disabled="parseError !== null">树形</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <h2 class="card-title text-base whitespace-nowrap">
+                输出<span
+                  v-if="parsed !== undefined && !parseError"
+                  class="badge badge-success badge-sm gap-1 shrink-0"
+                >✓&nbsp;&nbsp;合法</span>
+              </h2>
+              <div class="flex items-center gap-1 min-w-0">
+                <label class="input input-sm join-item items-center gap-1 w-48 max-w-full rounded-md">
+                  <span
+                      class="opacity-75 shrink-0 text-xs cursor-pointer"
+                      title="在树形结构中查看指定字段，“$”表示根路径"
+                  >路径</span>
+                  <input
+                      type="text"
+                      class="grow font-mono text-xs"
+                      v-model="queryPath"
+                      placeholder="示例：$.users.0.name"
+                      @keyup.enter="doQuery"
+                  />
+                </label>
+                <button class="btn btn-sm btn-ghost shrink-0 whitespace-nowrap" @click="doQuery">查询</button>
               </div>
-              <button v-show="viewMode === 'tree'" class="btn btn-xs btn-ghost" @click="toggleCollapseAll">{{ allCollapsed ? '全部展开' : '全部收起' }}</button>
-              <div class="bg-base-100 rounded-md">
+            </div>
+            <div class="flex flex-wrap items-center gap-2 ml-auto">
+              <div class="join shrink-0">
+                <button class="btn btn-xs join-item whitespace-nowrap" :class="{ 'btn-active': viewMode === 'text' }" @click="viewMode = 'text'">文本</button>
+                <button class="btn btn-xs join-item whitespace-nowrap" :class="{ 'btn-active': viewMode === 'tree' }" @click="viewMode = 'tree'" :disabled="parseError !== null">树形</button>
+              </div>
+              <button v-show="viewMode === 'tree'" class="btn btn-xs btn-ghost shrink-0 whitespace-nowrap" @click="toggleCollapseAll">{{ allCollapsed ? '全部展开' : '全部收起' }}</button>
+              <div class="flex items-center bg-base-100 rounded-md shrink-0">
                 <button class="btn btn-sm btn-ghost" :class="[!outputText ? 'btn-disabled' : '', 'btn-square']" title="复制结果" @click="copy(outputText)" :disabled="!outputText">
                   <Copied v-if="copiedText === outputText && copiedText" :size="16" :twClasses="['fill-success']"/>
                   <Copy v-else :size="16"/>
                 </button>
-                <button class="btn btn-sm btn-ghost" title="下载为 .json 文件" @click="downloadOutput" :disabled="!outputText">下载</button>
+                <button class="btn btn-sm btn-ghost whitespace-nowrap" title="下载为 .json 文件" @click="downloadOutput" :disabled="!outputText">下载</button>
               </div>
             </div>
           </div>
