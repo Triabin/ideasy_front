@@ -1,0 +1,59 @@
+name: Build and Push Docker Image
+
+on:
+  # 移除 branches: main，仅保留 tags 触发
+  push:
+    tags:
+      - 'v*'          # 仅当推送形如 v1.0.0, v2.1.3 的标签时触发
+  
+  # 新增：允许在 GitHub 网页端手动点击按钮触发（方便你随时测试构建）
+  workflow_dispatch:
+
+# 只读权限即可，构建推送走 Docker Hub 账号密码
+permissions:
+  contents: read
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 检出代码
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # 2. 设置 Docker Buildx
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 3. 登录 Docker Hub
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 4. 智能生成 Docker 镜像标签
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/ideasy-front
+          tags: |
+            # 1. 使用 Git Tag 名称作为镜像标签 (例如: v1.0.0)
+            type=ref,event=tag
+            # 2. 当触发的是 Tag 时，同时打上 latest 标签 (方便用户直接拉取最新版)
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            # 3. 始终带上 Git 短 Commit Hash (例如: 46afe84)，方便精确追溯
+            type=sha,prefix=,format=short
+
+      # 5. 构建并推送镜像
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

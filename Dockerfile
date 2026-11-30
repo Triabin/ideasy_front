@@ -5,7 +5,7 @@ FROM node:24-alpine AS build
 WORKDIR /app
 
 # 与本地开发保持一致，使用 pnpm 安装依赖（lockfileVersion 9.0）
-RUN npm i -g pnpm@latest
+RUN npm i -g pnpm@12
 
 # 先拷贝依赖清单，充分利用 Docker 层缓存（源码变动不会重新 install）
 COPY package.json pnpm-lock.yaml ./
