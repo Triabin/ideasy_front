@@ -498,7 +498,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* Leaflet 容器内 z-index 较高，避免遮挡 daisyui modal 层级问题 */
+/* Leaflet 容器内 z-index 较高，避免遮挡 daisyUI modal 层级问题 */
 .geo-map :deep(.leaflet-container) {
   background: var(--color-base-200, #eee);
   font: inherit;

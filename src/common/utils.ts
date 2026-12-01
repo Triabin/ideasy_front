@@ -320,11 +320,14 @@ export const loadLocalFonts = async () => {
 /**
  * 打开指定url的地址
  * @param url 链接
- * @param target 打开方式，默认'_blank'
+ * @param options 网站开启选项
+ * @param options.target 打开方式，外部网站默认'_blank'，内部路径（url以/开头）默认'_self'
+ * @param options.afterOpen 打开网页后要做的事情
  */
-export function openUrl(url: string, target: string = '_blank') {
-  if (url.startsWith('/')) {
-    target = '_self';
-  }
+export function openUrl(url: string, options?: { target?: string, afterOpen?: () => void }) {
+  let { target, afterOpen } = options || {};
+  // window.open的taget参数默认是_blank，如果target没传并且是本域名下的其他路径，则将其改为_self
+  if (!target && url.startsWith('/')) target = '_self';
   window.open(url, target);
+  afterOpen && afterOpen();
 }
