@@ -37,15 +37,17 @@
         </div>
       </div>
       <!-- 主体 -->
-      <div ref="mainWrapper" class="flex-1 flex justify-center min-h-0 overflow-hidden">
+      <div id="main" ref="mainWrapper" class="flex-1 flex justify-center min-h-0 overflow-hidden">
         <!-- 主体内容区：同头部，移动端占满视口宽 -->
-        <div ref="contentArea" class="w-full h-full md:w-3xl lg:w-5xl xl:w-7xl 2xl:w-360 bg-base-100 overflow-y-scroll no-scrollbar">
+        <div id="main-content" ref="contentArea" class="w-full h-full md:w-3xl lg:w-5xl xl:w-7xl 2xl:w-360 bg-base-100 overflow-y-scroll no-scrollbar">
           <RouterView/>
         </div>
       </div>
     </div>
     <!-- 移动端侧边抽屉组件 -->
     <DrawerSide @open-drawer-link="openDrawerLink"/>
+    <!-- 悬浮导航栏（返回首页 + 回到顶部）：下滑超过阈值后显示，显隐/摆放逻辑见 FAB 组件 -->
+    <FAB :threshold="300"/>
   </div>
 </template>
 
@@ -57,6 +59,7 @@ import useScrollRestoration from '@/composables/useScrollRestoration.ts';
 import NavbarRight from '@/components/NavbarRight';
 import NavbarLeft from '@/components/NavbarLeft';
 import DrawerSide from '@/components/DrawerSide';
+import FAB from '@/components/FAB';
 
 /* ---------------- 移动端抽屉 ---------------- */
 // 抽屉开合状态（绑定 drawer-toggle checkbox 的 v-model）
