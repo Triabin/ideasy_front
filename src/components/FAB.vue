@@ -8,25 +8,14 @@
         leave-active-class="transition duration-200 ease-in"
         leave-to-class="opacity-0 translate-y-3"
     >
-      <div v-if="showFab" class="absolute w-10 bottom-4 md:bottom-6 z-content flex flex-col" :style="{ left: `${left}px` }">
+      <div v-if="showFab"
+           class="absolute w-10 bottom-4 md:bottom-6 z-content flex flex-col gap-4"
+           :style="{ left: `${left}px` }"
+      >
         <!-- 返回首页：已在首页时不显示 -->
-        <button
-            v-if="!isHome"
-            type="button"
-            class="btn btn-md btn-accent btn-circle btn-ghost"
-            title="返回首页"
-            aria-label="返回首页"
-            @click="goHome"
-        ><Home/></button>
-
+        <div v-if="!isHome" title="返回首页" class="fab-btn" @click="goHome"><Home/></div>
         <!-- 回到顶部 -->
-        <button
-            type="button"
-            class="btn btn-md btn-accent btn-circle btn-ghost"
-            title="回到顶部"
-            aria-label="回到顶部"
-            @click="backToTop"
-        ><BackTop/></button>
+        <div title="回到顶部" class="fab-btn" @click="backToTop"><BackTop/></div>
       </div>
     </Transition>
   </Teleport>
@@ -85,3 +74,24 @@ onBeforeUnmount(() => {
   resizeObserver = null;
 });
 </script>
+<style lang="css" scoped>
+.fab-btn {
+  cursor: pointer;
+  /* 动画过渡 */
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  /* 防止文字选中 */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* 布局（方便放图标） */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fab-btn:hover {
+  transform: translateY(-1px) scale(1.05);
+}
+.fab-btn:active {
+  transform: translateY(1px) scale(0.98);   /* 按压缩小 */
+  transition: transform 0.05s; /* 按下时更快响应 */
+}
+</style>

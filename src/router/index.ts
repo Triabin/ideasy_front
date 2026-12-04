@@ -31,12 +31,14 @@ Object.entries(pages).forEach(([path, meta]) => {
   // 生成组件引用路径
   const compPath = path.replace('_page.ts', 'index.vue');
   // 获取路由名称
-  const routeName = path.replace('../views/', '').replace('/_page.ts', '')
+  const routeName = path.replace('../views/', '')
+    .replace('/_page.ts', '')
     .split('/')
     .filter(Boolean)
     .pop();
   // 获取路径并转为短横线命名
-  const urlPath = path.replace('../views/', '').replace('/_page.ts', '')
+  const urlPath = path.replace('../views/', '')
+    .replace('/_page.ts', '')
     // 小写字母/数字与大写字母之间用-连接
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
     // 所有大写字母之间用-连接
@@ -68,15 +70,13 @@ const router = createRouter({
 });
 // 8. 全局后置钩子
 let pushRecentTool: (path: string) => void;
-router.afterEach((to, from, next) => {
+router.afterEach((to, _from, _next) => {
   // 向百度统计和微软Clarity报告页面访问信息
   setupRouteAnalytics(to);
   // 记录最近使用的工具
   if (to?.matched?.length && to?.fullPath.startsWith('/tools/')) {
-    if (!pushRecentTool) {
-      pushRecentTool = useAppDataStore().pushRecentTool;
-    }
-    pushRecentTool && pushRecentTool(to.fullPath);
+    if (!pushRecentTool) pushRecentTool = useAppDataStore().pushRecentTool;
+    pushRecentTool(to.fullPath);
   }
 });
 // 9. 导出路由
@@ -181,12 +181,11 @@ function flattenRoute(routes: RouteRecordRaw[], parentPath: string = ''): RouteR
       let children = flattenRoute(route.children, currPath);
       children && children.length && result.push(...children);
     }
-    // @ts-ignore
     result.push({
       ...route,
       path: currPath,
       children: undefined
-    });
+    } as RouteRecordRaw);
   });
   return result;
 }
