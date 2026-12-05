@@ -79,8 +79,8 @@
             </div>
             <p v-if="primary.note" class="text-xs opacity-60 max-w-md">{{ primary.note }}</p>
             <button class="btn btn-sm btn-ghost gap-1" title="复制查询结果" @click="copyResult">
-              <Copied v-if="copied" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copied" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
               复制结果
             </button>
           </div>

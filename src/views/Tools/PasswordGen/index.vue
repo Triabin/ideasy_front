@@ -157,8 +157,8 @@
               <span class="font-mono text-base break-all tracking-wider">{{ pwd }}</span>
             </div>
             <div class="shrink-0 opacity-60">
-              <Copied v-if="copiedText === pwd" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copiedText === pwd" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
             </div>
           </div>
         </div>
@@ -193,7 +193,7 @@
               <span v-if="!rec.isPin" class="hidden sm:inline">{{ describeCharSets(rec.options) }}</span>
               <div class="ml-auto flex items-center gap-1">
                 <button class="btn btn-xs btn-ghost" title="复制该记录全部结果" @click="copy(rec.values.join('\n'))">
-                  <Copy :size="14"/>
+                  <Copy class="size-3.5"/>
                 </button>
                 <button class="btn btn-xs btn-ghost text-error" title="删除该记录" @click="appDataStore.removePasswordGenRecord(idx)">
                   ✕

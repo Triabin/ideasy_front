@@ -26,7 +26,7 @@
         </li>
         <li>
           <a title="访问GitHub仓库" @click="openDrawerLink('https://github.com/Triabin/ideasy_front')">
-            <GitHub :size="18"/>
+            <GitHub class="size-4.5"/>
             GitHub 仓库
           </a>
         </li>

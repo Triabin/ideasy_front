@@ -26,8 +26,8 @@
       :title="currRealMode === 'dark' ? '切换到日间模式' : '切换到夜间模式'"
       :aria-label="currRealMode === 'dark' ? '切换到日间模式' : '切换到夜间模式'"
       @click="toggleTheme(currRealMode === 'dark' ? 'light' : 'dark')">
-    <ThemeLight v-if="currRealMode === 'dark'" :size="18"/>
-    <ThemeDark v-else :size="18"/>
+    <ThemeLight v-if="currRealMode === 'dark'" class="size-4.5"/>
+    <ThemeDark v-else class="size-4.5"/>
   </button>
   <span class="max-md:hidden text-gray-500 cursor-default">||</span>
   <!-- GitHub（md 及以上显示，移动端收进抽屉） -->
@@ -35,12 +35,12 @@
       title="访问GitHub仓库"
       class="max-md:hidden cursor-pointer"
       @click="openUrl('https://github.com/Triabin/ideasy_front')">
-    <GitHub :size="24"/>
+    <GitHub class="size-6"/>
   </div>
   <!-- 抽屉入口（仅移动端）：label 关联 App.vue 中的 drawer checkbox -->
   <label for="nav-drawer" title="打开菜单" aria-label="打开菜单"
          class="btn btn-sm btn-ghost btn-circle md:hidden cursor-pointer">
-    <MenuIcon :size="20"/>
+    <MenuIcon class="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round]"/>
   </label>
 </template>
 

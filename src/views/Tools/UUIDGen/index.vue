@@ -104,8 +104,8 @@
               <span class="font-mono break-all">{{ item.value }}</span>
             </div>
             <div class="shrink-0 opacity-60">
-              <Copied v-if="copiedText === item.value" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copiedText === item.value" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
             </div>
           </div>
         </div>
@@ -131,8 +131,8 @@
               <span v-for="u in row" :key="u" class="font-mono text-sm break-all">{{ u }}</span>
             </div>
             <div class="shrink-0 opacity-60">
-              <Copied v-if="copiedText === row.join('\n')" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copiedText === row.join('\n')" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
             </div>
           </div>
         </div>

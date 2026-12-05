@@ -1,6 +1,6 @@
 <!-- 字体子集图标 -->
 <template>
-  <svg :class="props.twClasses" :width="props.size" :height="props.size" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" :class="mergedClass" v-bind="filteredAttrs" :style="style">
     <path d="M755.2 288v343.3344h-12.8V300.8H288v435.2h233.184v12.8H275.2V288z"></path>
     <path d="M531.2 806.4v25.6h-12.8v-25.6h12.8z m76.8 12.8v12.8h-38.4v-12.8h38.4z m76.8 0v12.8h-38.4v-12.8h38.4z m76.8 0v12.8h-38.4v-12.8h38.4z m44.8-19.2v32h-12.8v-32h12.8z m-275.2-70.4v38.4h-12.8v-38.4h12.8z m275.2-6.4v38.4h-12.8v-38.4h12.8z m-275.2-70.4v38.4h-12.8v-38.4h12.8z m275.2-6.4v38.4h-12.8v-38.4h12.8z m-249.6-19.2v12.8h-38.4v-12.8h38.4z m76.8 0v12.8h-38.4v-12.8h38.4z m76.8 0v12.8h-38.4v-12.8h38.4z m76.8 0v12.8h-38.4v-12.8h38.4zM742.5408 172.8a6.4 6.4 0 0 1 5.2928 9.984C735.68 200.7872 729.6 218.7968 729.6 236.8c0 18.0032 6.08 36.0128 18.24 54.016a6.4 6.4 0 0 1-5.2992 9.984H288c-35.3472 0-64-28.6528-64-64s28.6528-64 64-64h454.5408z m-11.488 12.8H288a51.2 51.2 0 0 0-51.1744 49.6L236.8 236.8a51.2 51.2 0 0 0 51.2 51.2h443.0528l-0.032-0.064c-8.9536-15.968-13.728-32.1792-14.1824-48.5504L716.8 236.8c0-17.248 4.8-34.3296 14.2208-51.136l0.032-0.064z"></path>
     <path d="M224 236.8h12.8v467.2h-12.8z"></path>
@@ -17,15 +17,7 @@
     <path d="M614.4 377.6a25.6 25.6 0 1 1 0 51.2 25.6 25.6 0 0 1 0-51.2z m0 12.8a12.8 12.8 0 1 0 0 25.6 12.8 12.8 0 0 0 0-25.6z"></path>
   </svg>
 </template>
-
-<script setup lang="ts">
-const props = withDefaults(defineProps<{
-  /** 自定义尺寸，单位：px */
-  size?: number,
-  /** tailwindcss 类名 */
-  twClasses?: string[],
-}>(), {
-  size: 20,
-  twClasses: () => ['fill-base-content']
-});
+<script lang="ts" setup>
+import { useIconAttrs } from '@/composables/useIconAttrs';
+const { mergedClass, filteredAttrs, style } = useIconAttrs();
 </script>

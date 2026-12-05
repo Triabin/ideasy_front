@@ -73,8 +73,8 @@
               <span class="badge badge-xs badge-ghost font-mono hidden sm:inline-flex">{{ item.prefix }} 号段</span>
             </div>
             <div class="shrink-0 opacity-60">
-              <Copied v-if="copiedText === item.raw" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copiedText === item.raw" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
             </div>
           </div>
         </div>

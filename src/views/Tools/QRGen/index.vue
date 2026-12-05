@@ -100,7 +100,7 @@
               <div class="flex items-center justify-between gap-2">
                 <p class="text-xs opacity-60">可手动填写，或打开地图直接点选位置自动录入。</p>
                 <button class="btn btn-sm btn-primary shrink-0" @click="openGeoPicker">
-                  <MapPin :size="14"/> 地图选点
+                  <MapPin class="size-3.5"/> 地图选点
                 </button>
               </div>
               <div class="flex flex-wrap gap-3">
@@ -126,8 +126,8 @@
                 <p class="font-mono text-sm break-all whitespace-pre-wrap">{{ content || '（内容为空）' }}</p>
               </div>
               <div class="shrink-0 opacity-60 cursor-pointer" title="点击复制" @click="copy(content)">
-                <Copied v-if="copiedText === content && content" :size="16" :twClasses="['fill-success']"/>
-                <Copy v-else :size="16"/>
+                <Copied v-if="copiedText === content && content" class="size-4 fill-success"/>
+                <Copy v-else class="size-4"/>
               </div>
             </div>
           </div>

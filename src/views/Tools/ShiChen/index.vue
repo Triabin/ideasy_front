@@ -55,8 +55,8 @@
             </div>
           </div>
           <button class="btn btn-sm btn-ghost text-white border-white/40 hover:bg-white/20 gap-1" title="点击复制当前时辰信息" @click="copyNow">
-            <Copied v-if="copied" :size="16" :twClasses="['fill-white']"/>
-            <Copy v-else :size="16" :twClasses="['fill-white']"/>
+            <Copied v-if="copied" class="size-4 fill-white"/>
+            <Copy v-else class="size-4 fill-white"/>
             复制当前时辰
           </button>
         </template>

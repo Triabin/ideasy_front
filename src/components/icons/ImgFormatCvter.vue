@@ -1,6 +1,6 @@
 <!-- 图片格式转换图标：两张叠放的图片框（前景带山与太阳） -->
 <template>
-  <svg :class="props.twClasses" :width="props.size" :height="props.size" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" :class="mergedClass" v-bind="filteredAttrs" :style="style">
     <!-- 后层图片框（右上） -->
     <path fill-rule="evenodd" d="
       M384 96 h480 a64 64 0 0 1 64 64 v480 a64 64 0 0 1 -64 64 h-480 a64 64 0 0 1 -64 -64 v-480 a64 64 0 0 1 64 -64 Z
@@ -15,15 +15,7 @@
     "/>
   </svg>
 </template>
-
-<script setup lang="ts">
-const props = withDefaults(defineProps<{
-  /** 自定义尺寸，单位：px */
-  size?: number,
-  /** tailwindcss 类名 */
-  twClasses?: string[],
-}>(), {
-  size: 20,
-  twClasses: () => ['fill-base-content']
-});
+<script lang="ts" setup>
+import { useIconAttrs } from '@/composables/useIconAttrs';
+const { mergedClass, filteredAttrs, style } = useIconAttrs();
 </script>

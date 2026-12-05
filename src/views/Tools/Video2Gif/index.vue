@@ -13,7 +13,7 @@
                 border-base-300 hover:border-primary/60"
          @click="fileInputRef?.click()"
     >
-      <Video2Gif :size="44" :twClasses="['fill-base-content', 'opacity-60']"/>
+      <Video2Gif class="size-11 opacity-60"/>
       <p class="text-sm opacity-70">将视频拖到这里（或页面任意位置），或点击选择文件</p>
       <p class="text-xs opacity-50">支持 MP4 / WebM / MOV / MKV / M4V 等浏览器可解码的格式，单个最大 1GB</p>
       <input ref="fileInputRef" type="file" accept="video/*" class="hidden" @change="onFileChange"/>

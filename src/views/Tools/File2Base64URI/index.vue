@@ -11,7 +11,7 @@
                 gap-2 py-8 px-4 border-base-300 hover:border-primary/60"
          @click="fileInputRef?.click()"
     >
-      <Base64Edit :size="40" :twClasses="['fill-base-content','opacity-60']"/>
+      <Base64Edit class="size-10 opacity-60"/>
       <p class="text-sm opacity-70">将文件拖到这里（或页面任意位置），或点击选择文件（支持多选，含文件夹）</p>
       <p class="text-xs opacity-50">任意类型文件均可转换；添加后会自动按体积告警体系进行分级提示</p>
       <input ref="fileInputRef" type="file" multiple class="hidden" @change="onFileChange"/>

@@ -65,8 +65,8 @@
             <span class="badge badge-outline">{{ lunarEcho }}</span>
             <span class="badge badge-outline">属{{ ZHI_ANIMAL[view.bazi.yearPillar.diZhi] }}</span>
             <button class="btn btn-sm btn-ghost ml-auto gap-1" title="点击复制排盘结果" @click="copyChart">
-              <Copied v-if="copied" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copied" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
               复制
             </button>
           </div>

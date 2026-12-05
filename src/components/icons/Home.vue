@@ -1,17 +1,10 @@
 <!-- 首页图标 -->
 <template>
-  <svg :class="props.twClasses" :width="props.size" :height="props.size" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" :class="mergedClass" v-bind="filteredAttrs" :style="style">
     <path d="M886.976 387.904l-362.666667-256a21.354667 21.354667 0 0 0-24.618666 0l-362.666667 256A21.376 21.376 0 0 0 128 405.333333v469.333334a21.333333 21.333333 0 0 0 21.333333 21.333333h234.666667a21.333333 21.333333 0 0 0 21.333333-21.333333V618.666667h213.333334v256a21.333333 21.333333 0 0 0 21.333333 21.333333h234.666667a21.333333 21.333333 0 0 0 21.333333-21.333333V405.333333a21.376 21.376 0 0 0-9.024-17.429333z"></path>
   </svg>
 </template>
 <script lang="ts" setup>
-const props = withDefaults(defineProps<{
-  /** 自定义尺寸，单位：px */
-  size?: number,
-  /** tailwindcss 类名 */
-  twClasses?: string[],
-}>(), {
-  size: 20,
-  twClasses: () => ['fill-base-content']
-});
+import { useIconAttrs } from '@/composables/useIconAttrs';
+const { mergedClass, filteredAttrs, style } = useIconAttrs();
 </script>

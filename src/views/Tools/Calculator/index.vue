@@ -35,8 +35,8 @@
                   :title="justEvaluated ? '复制结果' : '复制表达式'"
                   @click="copy(prettify(expr))"
               >
-                <Copied v-if="copiedText === prettify(expr)" :size="14" :twClasses="['fill-success']"/>
-                <Copy v-else :size="14"/>
+                <Copied v-if="copiedText === prettify(expr)" class="size-3.5 fill-success"/>
+                <Copy v-else class="size-3.5"/>
               </button>
             </div>
             <div class="w-full text-right font-mono text-2xl leading-9 break-all select-all" :class="{ 'text-error': error }">{{ expr ? prettify(expr) : '0' }}</div>
@@ -115,8 +115,8 @@
                 <div class="ml-auto flex items-center gap-1">
                   <button class="btn btn-xs btn-ghost" title="载入该表达式" @click="loadRecord(rec)">↩</button>
                   <button class="btn btn-xs btn-ghost" title="复制结果" @click="copy(rec.result)">
-                    <Copied v-if="copiedText === rec.result" :size="14" :twClasses="['fill-success']"/>
-                    <Copy v-else :size="14"/>
+                    <Copied v-if="copiedText === rec.result" class="size-3.5 fill-success"/>
+                    <Copy v-else class="size-3.5"/>
                   </button>
                   <button class="btn btn-xs btn-ghost text-error" title="删除该记录" @click="appDataStore.removeCalculatorRecord(idx)">✕</button>
                 </div>

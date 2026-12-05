@@ -1,6 +1,6 @@
 <!-- 国际电话区号图标：地球 -->
 <template>
-  <svg :class="props.twClasses" :width="props.size" :height="props.size" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" :class="mergedClass" v-bind="filteredAttrs" :style="style">
     <!-- 外圈圆环 -->
     <path fill-rule="evenodd" d="
       M64 512 A448 448 0 1 1 960 512 A448 448 0 1 1 64 512 Z
@@ -15,15 +15,7 @@
     <rect x="160" y="472" width="704" height="80"/>
   </svg>
 </template>
-
-<script setup lang="ts">
-const props = withDefaults(defineProps<{
-  /** 自定义尺寸，单位：px */
-  size?: number,
-  /** tailwindcss 类名 */
-  twClasses?: string[],
-}>(), {
-  size: 20,
-  twClasses: () => ['fill-base-content']
-});
+<script lang="ts" setup>
+import { useIconAttrs } from '@/composables/useIconAttrs';
+const { mergedClass, filteredAttrs, style } = useIconAttrs();
 </script>

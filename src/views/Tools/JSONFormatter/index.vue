@@ -116,8 +116,8 @@
               <button v-show="viewMode === 'tree'" class="btn btn-xs btn-ghost shrink-0 whitespace-nowrap" @click="toggleCollapseAll">{{ allCollapsed ? '全部展开' : '全部收起' }}</button>
               <div class="flex items-center bg-base-100 rounded-md shrink-0">
                 <button class="btn btn-sm btn-ghost" :class="[!outputText ? 'btn-disabled' : '', 'btn-square']" title="复制结果" @click="copy(outputText)" :disabled="!outputText">
-                  <Copied v-if="copiedText === outputText && copiedText" :size="16" :twClasses="['fill-success']"/>
-                  <Copy v-else :size="16"/>
+                  <Copied v-if="copiedText === outputText && copiedText" class="size-4 fill-success"/>
+                  <Copy v-else class="size-4"/>
                 </button>
                 <button class="btn btn-sm btn-ghost whitespace-nowrap" title="下载为 .json 文件" @click="downloadOutput" :disabled="!outputText">下载</button>
               </div>
@@ -164,7 +164,7 @@
                   style="opacity:.35"
                   title="复制该节点值"
                   @click="copyNode(node)"
-              ><Copy :size="13"/></button>
+              ><Copy class="size-3.25"/></button>
             </div>
             <div v-if="!treeNodes.length" class="opacity-50 p-3">暂无可展示的 JSON 数据</div>
           </div>

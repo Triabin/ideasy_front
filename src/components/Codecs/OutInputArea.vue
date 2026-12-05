@@ -48,8 +48,8 @@
               :disabled="!props.outputText"
               @click="copy(props.outputText)"
           >
-            <Copied v-if="copiedText === props.outputText && copiedText" :size="16" :twClasses="['fill-success']"/>
-            <Copy v-else :size="16"/>
+            <Copied v-if="copiedText === props.outputText && copiedText" class="size-4 fill-success"/>
+            <Copy v-else class="size-4"/>
           </button>
         </div>
       </div>

@@ -69,7 +69,7 @@
           <span class="font-medium truncate grow">{{ tool.meta?.title }}</span>
           <button class="btn btn-ghost btn-xs btn-circle text-warning opacity-60 group-hover:opacity-100"
                   title="取消收藏" @click.stop="appData.toggleFavoriteTool(tool.path)">
-            <Star filled/>
+            <Star class="size-4 stroke-current stroke-[1.8] fill-current [stroke-linecap:round] [stroke-linejoin:round]"/>
           </button>
         </div>
       </div>
@@ -109,7 +109,8 @@
                 :class="appData.favoriteTools.includes(card.path) ? 'text-warning opacity-100!' : 'text-base-content/50'"
                 :title="appData.favoriteTools.includes(card.path) ? '取消收藏' : '收藏'"
                 @click.stop="appData.toggleFavoriteTool(card.path)">
-          <Star :filled="appData.favoriteTools.includes(card.path)"/>
+          <Star :class="['size-4', 'stroke-current', 'stroke-[1.8]', '[stroke-linecap:round]', '[stroke-linejoin:round]',
+            appData.favoriteTools.includes(card.path) ? 'fill-current' : 'fill-none']"/>
         </button>
         <!-- 卡片标题 -->
         <div class="flex items-center gap-2.5">

@@ -59,7 +59,7 @@
             @click="go(item)"
         >
           <div class="flex items-center gap-2 min-w-0">
-            <component :is="item.icon" v-if="item.icon" :size="18" class="shrink-0"/>
+            <component :is="item.icon" v-if="item.icon" class="shrink-0 size-4.5"/>
             <span class="font-medium truncate">
               <template v-for="(seg, si) in item.titleSegments" :key="si">
                 <span :class="seg.match ? 'text-primary' : ''">{{ seg.text }}</span>

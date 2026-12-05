@@ -202,9 +202,9 @@
           <div class="flex items-center justify-between">
             <h2 class="card-title text-base">生成结果</h2>
             <div class="flex items-center gap-2">
-              <Copied v-if="copied" :size="18" :twClasses="['fill-success']"/>
+              <Copied v-if="copied" class="size-4.5 fill-success"/>
               <button class="btn btn-sm btn-ghost gap-1" @click="copy(encodedToken)">
-                <Copy :size="18"/>复制
+                <Copy class="size-4.5"/>复制
               </button>
             </div>
           </div>

@@ -30,8 +30,8 @@
             <td class="text-right font-mono break-all">{{ row.text }}</td>
             <td class="text-right font-mono opacity-70 hidden md:table-cell">{{ row.grouped }}</td>
             <td class="text-right opacity-50">
-              <Copied v-if="copiedText === row.text" :size="14" :twClasses="['fill-success']"/>
-              <Copy v-else :size="14"/>
+              <Copied v-if="copiedText === row.text" class="size-3.5 fill-success"/>
+              <Copy v-else class="size-3.5"/>
             </td>
           </tr>
           </tbody>

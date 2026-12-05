@@ -84,8 +84,8 @@
               <span class="badge badge-xs badge-ghost font-mono shrink-0">@{{ item.domain }}</span>
             </div>
             <div class="shrink-0 opacity-60">
-              <Copied v-if="copiedText === item.email" :size="16" :twClasses="['fill-success']"/>
-              <Copy v-else :size="16"/>
+              <Copied v-if="copiedText === item.email" class="size-4 fill-success"/>
+              <Copy v-else class="size-4"/>
             </div>
           </div>
         </div>

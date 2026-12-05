@@ -1,17 +1,10 @@
 <!-- Star图标 -->
 <template>
-  <svg xmlns="http://www.w3.org/2000/svg"
-       viewBox="0 0 24 24"
-       class="size-[1.2em]"
-       :fill="props.filled ? 'currentColor' : 'none'"
-       stroke="currentColor"
-       stroke-width="1.8"
-       stroke-linecap="round"
-       stroke-linejoin="round"
-  >
-    <path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.57l-5.9 3.1 1.13-6.58L2.45 9.44l6.6-.96L12 2.5z"/>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" :class="mergedClass" v-bind="filteredAttrs" :style="style">
+    <path d="M12 2.5l3.09 6.26 6.91 1.01-5 4.87 1.18 6.88L12 19.27l-6.18 3.25L7 15.64l-5-4.87 6.91-1.01L12 2.5z"></path>
   </svg>
 </template>
 <script lang="ts" setup>
-const props = withDefaults(defineProps<{ filled?: boolean }>(), { filled: false });
+import { useIconAttrs } from '@/composables/useIconAttrs';
+const { mergedClass, filteredAttrs, style } = useIconAttrs();
 </script>

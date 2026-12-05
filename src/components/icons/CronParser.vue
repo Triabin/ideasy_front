@@ -1,6 +1,6 @@
 <!-- Cron 解析图标：循环箭头（周期调度）+ 时钟指针 -->
 <template>
-  <svg :class="props.twClasses" :width="props.size" :height="props.size" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" :class="mergedClass" v-bind="filteredAttrs" :style="style">
     <!-- 外环（右上方留缺口） -->
     <path d="M640.6 116.4 A416 416 0 1 0 907.6 383.5 L823.9 410.6 A328 328 0 1 1 613.4 200.1 Z"/>
     <!-- 箭头（沿顺时针方向） -->
@@ -13,15 +13,7 @@
     <circle cx="512" cy="512" r="44"/>
   </svg>
 </template>
-
-<script setup lang="ts">
-const props = withDefaults(defineProps<{
-  /** 自定义尺寸，单位：px */
-  size?: number,
-  /** tailwindcss 类名 */
-  twClasses?: string[],
-}>(), {
-  size: 20,
-  twClasses: () => ['fill-base-content']
-});
+<script lang="ts" setup>
+import { useIconAttrs } from '@/composables/useIconAttrs';
+const { mergedClass, filteredAttrs, style } = useIconAttrs();
 </script>

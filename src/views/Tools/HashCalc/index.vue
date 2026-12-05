@@ -43,7 +43,7 @@
         <div class="rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer select-none"
              @click="fileInput?.click()"
         >
-          <Hash :size="40" :twClasses="['fill-base-content', 'opacity-40', 'mx-auto', 'mb-2']"/>
+          <Hash class="size-10 opacity-40 mx-auto mb-2"/>
           <p class="text-sm opacity-70">点击选择文件，或将文件拖拽到页面任意位置</p>
           <input ref="fileInput" type="file" class="hidden" @change="onFileChange"/>
         </div>
@@ -70,8 +70,8 @@
           <div class="flex items-center justify-between">
             <i class="text-xs opacity-60">{{ item.label }}{{ !item.raw && calculating ? '（计算中…）' : '' }}</i>
             <div class="flex items-center opacity-60">
-              <Copied v-if="copiedText === item.display" :size="18" :twClasses="['fill-success']"/>
-              <Copy v-else :size="18"/>
+              <Copied v-if="copiedText === item.display" class="size-4.5 fill-success"/>
+              <Copy v-else class="size-4.5"/>
             </div>
           </div>
           <span class="font-mono break-all text-sm select-all">

@@ -4,8 +4,8 @@
       :title="props.title"
       @click="copy(props.value)"
   >
-    <Copied v-if="copiedText === props.value" :size="16" :twClasses="['fill-success']"/>
-    <Copy v-else :size="16"/>
+    <Copied v-if="copiedText === props.value" class="size-4 fill-success"/>
+    <Copy v-else class="size-4"/>
     {{props.label ?? ''}}
   </button>
 </template>

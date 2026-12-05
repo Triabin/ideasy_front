@@ -68,8 +68,8 @@
             <span class="font-mono truncate">{{ fmt.value }}</span>
           </div>
           <div class="shrink-0 flex items-center opacity-60">
-            <Copied v-if="copiedText === fmt.value" :size="18" :twClasses="['fill-success']"/>
-            <Copy v-else :size="18"/>
+            <Copied v-if="copiedText === fmt.value" class="size-4.5 fill-success"/>
+            <Copy v-else class="size-4.5"/>
           </div>
         </div>
       </div>
