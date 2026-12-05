@@ -31,6 +31,10 @@ jobs:
         run: |
           node -v
           pnpm -v
+          echo "Org ID length: ${#VERCEL_ORG_ID}"
+          echo "Project ID length: ${#VERCEL_PROJECT_ID}"
+          echo "Org ID starts with: ${VERCEL_ORG_ID:0:5}"
+          echo "Project ID starts with: ${VERCEL_PROJECT_ID:0:5}"
       # 安装 Vercel CLI
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
