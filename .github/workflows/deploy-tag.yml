@@ -12,17 +12,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      # Node.js 22
+      # 1. 先安装 pnpm (必须在 setup-node 之前)
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false # 推荐设为 false，因为后续 vercel build 会自动处理依赖安装
+      # 2. 再设置 Node.js 并启用 pnpm 缓存
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'pnpm'
-      # 安装 pnpm
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
       # 验证版本
       - name: Verify versions
         run: |
