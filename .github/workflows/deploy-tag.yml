@@ -3,6 +3,8 @@ on:
   push:
     tags:
       - 'v*'
+  # 允许在 GitHub 网页端手动点击按钮触发，方便随时测试构建
+  workflow_dispatch:
 jobs:
   deploy:
     runs-on: ubuntu-latest
