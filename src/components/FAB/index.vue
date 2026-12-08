@@ -7,6 +7,8 @@
       <div class="size-8"><BackHome/></div>
       <!-- 反馈 -->
       <div class="size-8"><Feedback/></div>
+      <!-- 分享 -->
+      <div class="size-8"><Share/></div>
       <!-- 回到顶部 -->
       <div class="size-8"><BackTop :threshold="300"/></div>
     </div>
