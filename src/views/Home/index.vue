@@ -23,10 +23,10 @@
       <!-- 主题色光晕（缓慢呼吸） -->
       <div class="absolute inset-0 pointer-events-none clock-glow"></div>
       <!-- 四角装饰框 -->
-      <span class="corner top-2 left-2 border-t-2 border-l-2 rounded-tl-md"></span>
+      <!-- <span class="corner top-2 left-2 border-t-2 border-l-2 rounded-tl-md"></span>
       <span class="corner top-2 right-2 border-t-2 border-r-2 rounded-tr-md"></span>
       <span class="corner bottom-2 left-2 border-b-2 border-l-2 rounded-bl-md"></span>
-      <span class="corner bottom-2 right-2 border-b-2 border-r-2 rounded-br-md"></span>
+      <span class="corner bottom-2 right-2 border-b-2 border-r-2 rounded-br-md"></span> -->
       <!-- 实时指示灯 -->
       <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 text-[11px] font-mono
                   tracking-wider text-base-content/45 pointer-events-none">
