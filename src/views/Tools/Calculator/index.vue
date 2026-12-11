@@ -139,7 +139,7 @@
 
     <!-- 使用说明 -->
     <details class="collapse collapse-arrow bg-base-100 border border-base-300 w-full max-w-md xl:max-w-228 mx-auto">
-      <summary class="collapse-title font-semibold">使用说明与键盘快捷键</summary>
+      <summary class="collapse-title font-semibold" title="点击展开/折叠">使用说明与键盘快捷键</summary>
       <div class="collapse-content text-sm text-base-content/75 leading-6">
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div>

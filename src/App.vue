@@ -47,7 +47,7 @@
     <!-- 移动端侧边抽屉组件 -->
     <DrawerSide @open-drawer-link="openDrawerLink"/>
     <!-- 悬浮导航栏（返回首页 + 回到顶部）：下滑超过阈值后显示，显隐/摆放逻辑见 FAB 组件 -->
-    <FAB :threshold="300"/>
+    <FAB/>
   </div>
 </template>
 

@@ -2,7 +2,7 @@
 <template>
   <div title="分享"
        @click="shareTool"
-       class="fab-btn size-8 cursor-pointer select-none">
+       class="fab-btn cursor-pointer select-none">
     <Share/>
   </div>
 </template>
@@ -12,12 +12,8 @@ import Share from "@/components/icons/Share.vue";
 
 const shareTool = async () => {
   const url = location.href;
-  try {
-    await navigator.share({ title: 'IDEasy', url });
-  } catch (_) {
-    await copyText(url);
-    popupToast('已复制链接到剪贴板，可手动分享', { type: 'success', duration: 2000 });
-  }
+  await copyText(url);
+  popupToast('已复制链接到剪贴板，可手动分享', { type: 'success', duration: 2000 });
 };
 </script>
 <style lang="css" scoped>

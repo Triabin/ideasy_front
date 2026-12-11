@@ -41,7 +41,7 @@
     </div>
 
     <details class="collapse collapse-arrow bg-base-100 border border-base-300">
-      <summary class="collapse-title font-semibold">关于时间的一些地理知识</summary>
+      <summary class="collapse-title font-semibold" title="点击展开/折叠">关于时间的一些地理知识</summary>
       <div class="collapse-content text-sm text-base-content/75 leading-6 indent-8">
         <p>以前，以地球0度经线位的时间为标准时间（本初子午线），英国伦敦的格林威（尼）治天文台就在这条线上，因此以前的世界时间也叫格林威治时间（Greenwich Mean Time，即<b>GMT</b>）。</p>
         <p>对于地球上的每一个地方来说，太阳直射时为正午12点，地球上的时间需要一个统一的计算标准，而计算的核心就是地球的自转，地球自转一周是24小时，于是将地球从经度方向分为24个不同的时区，本初子午线所在时区为零时区，往西为西时区共12个，与本初子午线每差一个时区时间就早一个小时；往东为东时区也是12个，东西第十二区重叠在一起（注意，重叠在一起，不代表时间相同，因为时间实际上是人为规定的），时区与本初子午线每差一个时区时间就往后晚一个小时。</p>

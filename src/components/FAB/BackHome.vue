@@ -8,7 +8,7 @@
   >
     <div v-if="!isHome"
          title="返回首页"
-         class="fab-btn size-8 cursor-pointer select-none"
+         class="fab-btn cursor-pointer select-none"
          @click="goHome">
       <Home/>
     </div>

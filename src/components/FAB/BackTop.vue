@@ -8,7 +8,7 @@
   >
     <div v-if="isVisible"
         title="回到顶部"
-        class="fab-btn size-8 cursor-pointer select-none"
+        class="fab-btn cursor-pointer select-none"
         @click="backToTop">
       <BackTop class="size-4"/>
       <span class="text-xs">顶部</span>

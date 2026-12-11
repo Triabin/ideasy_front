@@ -142,7 +142,7 @@
 
     <!-- 年号制度小知识 -->
     <details class="collapse collapse-arrow bg-base-100 border border-base-300">
-      <summary class="collapse-title font-semibold">关于年号纪年</summary>
+      <summary class="collapse-title font-semibold" title="点击展开/折叠">关于年号纪年</summary>
       <div class="collapse-content text-sm text-base-content/75 leading-6 indent-8">
         <p>年号是中国古代帝王用来纪年的名号，一般认为始于<b>汉武帝</b>。汉武帝即位数年后创制「<b>建元</b>」年号，以建元元年（公元前 140 年）为始，此后新君即位或遇祥瑞灾异往往更改年号，称为「改元」。在此之前，史书多以君主即位年次纪年，如「鲁隐公元年」「秦王政二十六年」。</p>
         <p>汉唐之间，一位皇帝在位期间多次改元十分常见，如汉武帝在位 54 年共用 11 个年号，武则天在位期间改元更加频繁，甚至出现过「天册万岁」「万岁登封」这样四字以上的年号。分裂时期，多个政权同时并立，各自建元，同一年份往往对应多个年号。</p>

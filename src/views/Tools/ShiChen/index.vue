@@ -123,7 +123,7 @@
 
     <!-- 相关知识 -->
     <details class="collapse collapse-arrow bg-base-100 border border-base-300">
-      <summary class="collapse-title font-semibold">关于十二时辰、初正与更刻</summary>
+      <summary class="collapse-title font-semibold" title="点击展开/折叠">关于十二时辰、初正与更刻</summary>
       <div class="collapse-content text-sm text-base-content/75 leading-6 indent-8">
         <p>古人观测太阳的运行，把一昼夜分为十二个时辰，用十二地支子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥来标记，每个时辰合今天两个小时。先秦典籍中还有「夜半」「鸡鸣」「平旦」「日出」等按天象与作息命名的叫法，与十二地支时辰一一对应。</p>
         <p>每个时辰又分「初」「正」：前一个小时称「某初」，后一个小时称「某正」，于是一天实际是二十四个「小时」。子正恰好是今天的 0 点，午正恰好是 12 点，所以正午又叫「中午」；明末清初西方二十四小时制传入后，一个时辰被拆成两个「小时」，这便是「小时」一词的由来。</p>
