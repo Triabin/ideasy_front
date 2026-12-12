@@ -14,7 +14,7 @@ const ob = new ResizeObserver(entries => entries.forEach(entry => {
 const vSizeOb: Directive = {
   mounted(el: HTMLElement, binding: DirectiveBinding) {
     // 类型校验，取保绑定的值时函数
-    if (typeof binding.value!== 'function') {
+    if (typeof binding.value !== 'function') {
       throw new Error('v-size-ob指令需要接收一个回调函数');
     }
     observerMap.set(el, binding.value);

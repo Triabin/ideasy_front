@@ -22,11 +22,6 @@
       <div class="absolute inset-0 pointer-events-none dot-grid"></div>
       <!-- 主题色光晕（缓慢呼吸） -->
       <div class="absolute inset-0 pointer-events-none clock-glow"></div>
-      <!-- 四角装饰框 -->
-      <!-- <span class="corner top-2 left-2 border-t-2 border-l-2 rounded-tl-md"></span>
-      <span class="corner top-2 right-2 border-t-2 border-r-2 rounded-tr-md"></span>
-      <span class="corner bottom-2 left-2 border-b-2 border-l-2 rounded-bl-md"></span>
-      <span class="corner bottom-2 right-2 border-b-2 border-r-2 rounded-br-md"></span> -->
       <!-- 实时指示灯 -->
       <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 text-[11px] font-mono
                   tracking-wider text-base-content/45 pointer-events-none">
@@ -100,7 +95,7 @@
            :key="card.path"
            title="点击跳转"
            @click="router.push(card.path)"
-           class="relative flex flex-col justify-start gap-2.5 border border-accent/10 rounded-md p-6 overflow-hidden bg-base-200/55
+           class="relative flex flex-col justify-start gap-2.5 border border-accent/10 rounded-xl [corner-shape:squircle] p-6 overflow-hidden bg-base-200/55
              max-h-56 shadow-sm cursor-pointer hover:border-primary hover:shadow-[0_0_10px_var(--color-primary)] hover:-translate-y-1.25
              transition-all duration-200 ease-in-out group">
         <!-- 收藏按钮：桌面端悬浮显示；触屏设备（pointer:coarse，无 hover）常显，否则手机上无法点击收藏 -->
@@ -273,15 +268,6 @@ const tagColor = (tag: string): string => {
     opacity: 1;
     transform: scale(1.05);
   }
-}
-
-/* 四角装饰框 */
-.corner {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
-  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
