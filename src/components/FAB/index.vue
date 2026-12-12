@@ -2,7 +2,9 @@
 <template>
   <!-- Teleport 在外：固定每个按钮的槽位，显隐动画由各自组件内部完成 -->
   <Teleport to="body">
-    <div ref="fabEl" class="absolute w-10 bottom-6 md:bottom-8 z-content flex flex-col items-center gap-3 pointer-events-none" :style="{ left: `${left}px` }">
+    <div ref="fabEl"
+         class="absolute w-10 bottom-6 md:bottom-8 z-content flex flex-col items-center gap-3 pointer-events-none"
+         :style="{ left: `${left}px` }">
       <!-- 返回首页：已在首页时不显示 -->
       <div class="size-8 transition-all duration-200"
            :class="isHovering ? 'visible translate-x-0 opacity-100' : 'invisible translate-x-4 opacity-0'"
@@ -12,13 +14,13 @@
       <!-- 收藏状态切换：悬停时最后从右侧划入（从下往上依次出现） -->
       <div class="size-8 transition-all duration-200"
            :class="isHovering ? 'visible translate-x-0 opacity-100' : 'invisible translate-x-4 opacity-0'"
-           :style="{ transitionDelay: isHovering ? `${75 * 2}ms` : `${75 * 1}ms` }">
+           :style="{ transitionDelay: isHovering ? `${75 * 2}ms` : '75ms' }">
         <ToggleFavorite/>
       </div>
       <!-- 反馈：悬停时第二个划入 -->
       <div class="size-8 transition-all duration-200"
            :class="isHovering ? 'visible translate-x-0 opacity-100' : 'invisible translate-x-4 opacity-0'"
-           :style="{ transitionDelay: isHovering ? `${75 * 1}ms` : `${75 * 2}ms` }">
+           :style="{ transitionDelay: isHovering ? '75ms' : `${75 * 2}ms` }">
         <Feedback/>
       </div>
       <!-- 分享：悬停时最先划入 -->
@@ -49,7 +51,7 @@ const left = ref(0);
 const fabEl = ref<HTMLElement | null>(null);
 const isHovering = ref(false);
 // 悬停判定区域向外扩展，左右多留一些空间，便于鼠标接近时触发
-const HOVER_EXPAND_X = 200;
+const HOVER_EXPAND_X = 120;
 const HOVER_EXPAND_Y = 48;
 /** 容器不拦截指针事件，通过鼠标坐标判断悬停，隐藏按钮的区域不会阻挡下方内容点击 */
 const updateHover = (event: MouseEvent) => {
