@@ -14,7 +14,7 @@
         <!-- 第一排：左侧网页预览，右侧二维码 -->
         <div class="flex flex-col sm:flex-row gap-4">
           <!-- 网页预览：用 iframe 渲染要分享的网址，点击可在新标签页打开 -->
-          <a :href="shareUrl" target="_blank" rel="noopener noreferrer"
+          <a v-if="!isMobileDevice" :href="shareUrl" target="_blank" rel="noopener noreferrer"
              class="group flex flex-col grow min-w-0 rounded-xl border border-base-300 bg-base-100 overflow-hidden
                     hover:border-primary transition-colors">
             <!-- 缩小渲染的网页：外层高度由内容撑开，窄屏时用 min-h 兜底，避免高度塌陷不可见 -->
@@ -86,15 +86,23 @@
   </Teleport>
 </template>
 <script lang="ts" setup>
-import { onBeforeUnmount, onMounted, ref, useTemplateRef, type Component } from 'vue';
-import { copyText, isMobile, popupToast } from '@/common/utils';
-import { generateSvg, generatePngDataURL, type QrOptions } from '@/views/Tools/QRGen/qrGenerator';
 import Share from '@/components/icons/Share.vue';
 import QQ from '@/components/icons/QQ.vue';
 import WeChat from '@/components/icons/WeChat.vue';
 import Copy from '@/components/icons/Copy.vue';
 import QRGen from '@/components/icons/QRGen.vue';
+import { generateSvg, generatePngDataURL, type QrOptions } from '@/views/Tools/QRGen/qrGenerator';
+import { copyText, isMobile, popupToast } from '@/common/utils';
+import {
+  ref,
+  useTemplateRef,
+  onMounted,
+  onBeforeUnmount,
+  type Component,
+} from 'vue';
 
+/** 是否为移动端设备 */
+const isMobileDevice = isMobile();
 /** 预览用的 iframe 视口宽度 */
 const PREVIEW_W = 1280;
 /** 二维码生成参数 */
@@ -140,7 +148,7 @@ const SHARE_TARGETS: {
     qrTip: '复制二维码图片并打开QQ',
     icon: QQ,
     color: 'text-[#12B7F5]',
-    scheme: isMobile() ? 'mqqwpa://' : 'tencent://',
+    scheme: isMobileDevice ? 'mqqwpa://' : 'tencent://',
   },
   {
     key: 'wechat',
@@ -179,7 +187,7 @@ const openShare = async () => {
   qrSvg.value = '';
   if (!dlg.value?.open) dlg.value?.showModal();
   // 打开后再设置 iframe 地址，保证每次打开都是最新页面
-  previewUrl.value = shareUrl.value;
+  previewUrl.value = isMobileDevice ? '' : shareUrl.value;
   await generateQr();
 }
 
@@ -192,11 +200,8 @@ const copyLink = async () => {
   popupToast('链接已复制到剪贴板', { type: 'success', duration: 1500 });
 }
 
-/**
- * 复制二维码图片到剪贴板
- * @returns {Promise<boolean>} 是否复制成功
- */
-const copyQrImage = async (): Promise<boolean> => {
+/** 复制二维码图片到剪贴板 */
+const copyQrImage = async () => {
   try {
     // 复制用更高分辨率，粘贴到聊天软件后更清晰
     const dataURL = await generatePngDataURL(shareUrl.value, { ...QR_OPTIONS, width: 512 });
@@ -222,8 +227,8 @@ const launchApp = (scheme: string) => {
 
 /**
  * 分享到指定渠道
- * @param key { ShareTargetKey } 渠道
- * @param part { 'url' | 'qr' } url：复制网址；qr：复制二维码图片
+ * @param key 渠道
+ * @param part url：复制网址；qr：复制二维码图片
  */
 const shareTo = async (key: ShareTargetKey, part: 'url' | 'qr') => {
   const target = SHARE_TARGETS.find((t) => t.key === key);
@@ -252,7 +257,10 @@ onMounted(() => {
   });
   previewObserver.observe(previewBox.value);
 });
-onBeforeUnmount(() => previewObserver?.disconnect());
+onBeforeUnmount(() => {
+  previewObserver?.disconnect();
+  previewObserver = null;
+});
 </script>
 <style lang="css" scoped>
 @import './fab.css';
