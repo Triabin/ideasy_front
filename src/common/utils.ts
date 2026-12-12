@@ -287,18 +287,33 @@ export const popupToast = (
   const verts = { top: 'toast-top', middle: 'toast-middle', bottom: 'toast-bottom' };
   const types = { info: 'alert-info', success: 'alert-success', warning: 'alert-warning', error: 'alert-error' };
   const styles = { outline: 'alert-outline', dash: 'alert-dash', soft: 'alert-soft' };
-  const popupToast = document.getElementById('popup-tip');
-  if (!popupToast) return;
-  popupToast.className = `toast ${horis[horizontal]} ${verts[vertical]}`;
+  const popupToastEl = document.getElementById('popup-tip');
+  if (!popupToastEl) return;
+  popupToastEl.className = `toast ${horis[horizontal]} ${verts[vertical]}`;
+  // 通过 Popover API 将提示提升到顶层，避免被 <dialog>（同样位于顶层）的遮罩和弹窗盖住
+  if (typeof popupToastEl.showPopover === 'function') {
+    popupToastEl.setAttribute('popover', 'manual');
+    try {
+      popupToastEl.showPopover();
+    } catch {
+      // 已经处于打开状态时调用会抛错，忽略即可
+    }
+  }
   const alert = document.createElement('div');
   type && types[type] && classList.push(types[type]);
   style && styles[style] && classList.push(styles[style]);
   alert.className = `alert ${classList.length > 0 ? classList.join(' ') : ''}`.trim();
   alert.innerHTML = content;
-  popupToast.appendChild(alert);
+  popupToastEl.appendChild(alert);
   setTimeout(() => {
-    popupToast.removeChild(alert);
-    if (!popupToast.innerHTML) popupToast.removeAttribute('class');
+    popupToastEl.removeChild(alert);
+    // 提示全部消失后清理样式并退出顶层
+    if (!popupToastEl.innerHTML) {
+      popupToastEl.removeAttribute('class');
+      if (typeof popupToastEl.hidePopover === 'function' && popupToastEl.matches(':popover-open')) {
+        popupToastEl.hidePopover();
+      }
+    }
   }, duration);
 }
 
@@ -330,4 +345,25 @@ export function openUrl(url: string, options?: { target?: string, afterOpen?: ()
   if (!target && url.startsWith('/')) target = '_self';
   window.open(url, target);
   afterOpen && afterOpen();
+}
+
+/**
+ * 判断当前设备是否是移动端
+ */
+export function isMobile(): boolean {
+  // 1. 现代 API
+  const nav = navigator as any;
+  if (nav.userAgentData?.mobile !== undefined) {
+    return nav.userAgentData.mobile;
+  }
+
+  // 2. UA 检测
+  const ua = navigator.userAgent;
+  const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+
+  // 3. 触摸 + 屏幕辅助判断
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const isSmallScreen = window.innerWidth <= 1024;
+
+  return isMobileUA || (isTouchDevice && isSmallScreen);
 }

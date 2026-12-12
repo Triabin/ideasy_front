@@ -234,14 +234,13 @@ const shareTo = async (key: ShareTargetKey, part: 'url' | 'qr') => {
     popupToast('复制二维码图片失败，当前浏览器可能不支持图片写入剪贴板', { type: 'warning' });
     return;
   }
-  const copiedText = part === 'url' ? '网址' : '二维码图片';
   if (target.scheme) {
     // 复制后直接调起应用，无需再提示
     launchApp(target.scheme);
     return;
   }
   // 仅复制的渠道使用弹窗提示
-  popupToast(`${copiedText}已复制到剪贴板`, { type: 'success', duration: 1500 });
+  popupToast(`${part === 'url' ? '网址' : '二维码图片'}已复制到剪贴板`, { type: 'success', duration: 1500 });
 }
 
 onMounted(() => {

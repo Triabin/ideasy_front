@@ -76,3 +76,15 @@ body {
     display: none;  /* Chrome, Safari, Opera */
   }
 }
+
+/*
+ * 提示弹窗通过 Popover API 进入顶层（避免被 <dialog> 遮挡），
+ * 这里重置浏览器给 [popover] 元素的默认样式，保持原有 toast 外观与定位。
+ */
+#popup-tip[popover] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+}
