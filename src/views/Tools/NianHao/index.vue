@@ -140,6 +140,25 @@
     </div>
     <div v-else class="alert alert-error text-sm">请输入有效年份（公元前年份为正整数，最早可查至公元前 140 年）。</div>
 
+    <!-- 当前仅嵌入作者托管的页面；如改为自托管或修改部署，需另行评估 GPLv3 义务 -->
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs opacity-60">
+      <span>
+        交互地图由
+        <a href="https://deanchen.me/jiangshan-map/" target="_blank" rel="noopener noreferrer" class="link link-hover underline">江山时序</a>
+        提供，地图数据与交互由原作者维护。
+      </span>
+      <span class="shrink-0">
+        <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer" class="link link-hover underline">GitHub 仓库</a>
+        <span class="mx-1">·</span>
+        <a href="https://github.com/DeanChensj/jiangshan-map/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="link link-hover">GPL-3.0 许可</a>
+      </span>
+    </div>
+    <iframe
+        :src="mapSrc"
+        width="100%" height="480" loading="lazy" style="border:0"
+        class="rounded-md"
+        title="江山时序"></iframe>
+
     <!-- 年号制度小知识 -->
     <details class="collapse collapse-arrow bg-base-100 border border-base-300">
       <summary class="collapse-title font-semibold" title="点击展开/折叠">关于年号纪年</summary>
@@ -174,7 +193,8 @@ interface Preset {
   month: number;
   day: number;
 }
-
+// 当前年份
+const thisYear = new Date().getFullYear();
 const PRESETS: Preset[] = [
   { label: '建元元年（前 140）', bc: true, year: 140, month: 1, day: 1 },
   { label: '贞观之治（627）', bc: false, year: 627, month: 1, day: 23 },
@@ -187,7 +207,7 @@ const PRESETS: Preset[] = [
 
 const coverage = COVERAGE;
 const isBC = ref(false);
-const yearInput = ref<number | ''>(1917);
+const yearInput = ref<number | ''>(628);
 const month = ref(7);
 const day = ref(12);
 const copied = ref(false);
@@ -219,6 +239,21 @@ const result = computed(() =>
 
 /** 主结果 */
 const primary = computed(() => result.value.matches[0]);
+
+/** 地图地址：时间轴优先聚焦当前年号行用区间，无匹配或单年区间时展示前后 100 年 */
+const mapSrc = computed(() => {
+  const params = ['embed=1'];
+  const mapYear = validInput.value ? (isBC.value ? -(yearInput.value || 0) : (yearInput.value || 0)) : 1917;
+  const focusYear = Math.max(-403, Math.min(thisYear, mapYear));
+  focusYear && params.push(`year=${focusYear}`);
+  let from = primary.value?.from;
+  let to = primary.value?.to;
+  from = Math.max(-403, from);
+  to = Math.min(thisYear, to);
+  from && from <= to && params.push(`from=${from}`);
+  to && to >= from && params.push(`to=${to}`);
+  return `https://deanchen.me/jiangshan-map/?${params.join('&')}`;
+});
 
 /** 上一个年号的起始日（以当前输入日期为基准沿时间轴向前找） */
 const prevTarget = computed(() =>

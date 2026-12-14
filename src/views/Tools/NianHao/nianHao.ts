@@ -97,6 +97,9 @@ export interface NianHaoMatch {
   gongyuan: string;
   /** 年号起止展示文本，如「前 140 年 — 前 135 年」 */
   span: string;
+  /** 年号起止年份，供地图深链使用；公元前为负数，且无 0 年 */
+  from: number;
+  to: number;
 }
 
 /** 上一个/下一个年号的跳转目标 */
@@ -322,7 +325,9 @@ function toMatch(entry: EraEntry, bc: boolean, year: number, astroYear: number):
     eraText: yearInEra > 0 ? eraYearText(entry.name, yearInEra) : entry.name,
     yearInEra,
     gongyuan: formatGongyuan(bc, year),
-    span: formatSpan(entry)
+    span: formatSpan(entry),
+    from: entry.bc ? -entry.from : entry.from,
+    to: entry.bc ? -entry.to : entry.to
   };
 }
 
