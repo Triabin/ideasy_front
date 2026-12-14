@@ -39,6 +39,7 @@ const useSettingsStore = defineStore('settingsStore', () => {
       document.documentElement.setAttribute('data-theme', theme.mode === 'dark' ? theme.darkThemeName : theme.lightThemeName);
       currRealMode.value = theme.mode;
     }
+    document.documentElement.style.colorScheme = `only ${currRealMode.value}`;
   }
 
   /** 切换主题模式 */
@@ -61,6 +62,7 @@ const useSettingsStore = defineStore('settingsStore', () => {
         currRealMode.value = 'dark';
         break;
     }
+    document.documentElement.style.colorScheme = `only ${currRealMode.value}`;
   }
 
   /** 修改主题 */
