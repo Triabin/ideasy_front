@@ -7,6 +7,60 @@
       输入一个公历日期，查询当时的年号与在位皇帝。
     </p>
 
+    <!-- 年号搜索 -->
+    <div class="card bg-base-200 shadow-sm">
+      <div class="card-body gap-3">
+        <h2 class="card-title text-base">搜索年号</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="input input-sm input-bordered flex items-center gap-2 flex-1 min-w-48 bg-base-100">
+            <Search class="size-4 shrink-0 opacity-60"/>
+            <input
+                v-model="searchKeyword"
+                type="search"
+                class="grow"
+                placeholder="输入年号、皇帝或干支，如「贞观」「朱棣」「庚午」"
+                spellcheck="false"
+                @keydown.enter.prevent="jumpToFirstSearchResult"
+            />
+          </label>
+          <span v-if="searchKeyword.trim()" class="text-xs opacity-60 shrink-0 tabular-nums">
+            匹配 {{ searchResults.length }} 个
+          </span>
+        </div>
+        <p class="text-xs opacity-50">
+          支持按年号、皇帝姓名或干支检索；干支（如「庚午」，每 60 年一轮）会列出每个该干支年行用的年号。
+        </p>
+
+        <template v-if="searchKeyword.trim()">
+          <div v-if="searchResults.length === 0" class="text-sm opacity-70">
+            未找到包含「{{ searchKeyword.trim() }}」的年号。
+          </div>
+          <template v-else>
+            <div class="text-xs opacity-60">
+              点击结果可跳转到{{ isGanzhiSearch ? '该干支年内对应年号的日期' : '该年号元年' }}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-1">
+              <button
+                  v-for="item in searchResults"
+                  :key="`${item.dynasty}-${item.name}-${item.year}-${item.month}-${item.day}`"
+                  class="rounded-lg border border-base-300 bg-base-100 px-3 py-2 flex flex-col gap-0.5 text-left transition-colors hover:border-primary hover:bg-base-200"
+                  :title="`跳转到 ${searchJumpText(item)}`"
+                  @click="jumpToEra(item)"
+              >
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge badge-sm badge-ghost">{{ item.dynasty }}</span>
+                  <span class="font-semibold">{{ item.name }}</span>
+                  <span v-if="item.matchYearText" class="text-xs opacity-60">{{ item.matchYearText }}</span>
+                </div>
+                <span class="text-xs opacity-70">{{ item.emperor }}</span>
+                <span class="text-xs opacity-50 font-mono">{{ item.span }}</span>
+              </button>
+            </div>
+          </template>
+        </template>
+      </div>
+    </div>
+
     <!-- 日期输入 -->
     <div class="card bg-base-200 shadow-sm">
       <div class="card-body gap-3">
@@ -182,8 +236,9 @@
 import { computed, ref, watch } from 'vue';
 import Copy from '@/components/icons/Copy.vue';
 import Copied from '@/components/icons/Copied.vue';
+import Search from '@/components/icons/Search.vue';
 import { copyText, popupToast } from '@/common/utils.ts';
-import { queryNianHao, findEraStart, COVERAGE, type EraJumpTarget } from './nianHao.ts';
+import { queryNianHao, findEraStart, searchEras, COVERAGE, type EraJumpTarget, type EraSearchItem } from './nianHao.ts';
 
 /** 快捷示例日期 */
 interface Preset {
@@ -211,6 +266,13 @@ const yearInput = ref<number | ''>(628);
 const month = ref(7);
 const day = ref(12);
 const copied = ref(false);
+
+/** 年号搜索关键字 */
+const searchKeyword = ref('');
+/** 按关键字匹配到的年号 */
+const searchResults = computed(() => searchEras(searchKeyword.value));
+/** 当前是否为干支搜索（结果带有命中的干支年份） */
+const isGanzhiSearch = computed(() => !!searchResults.value[0]?.matchYearText);
 
 /** 输入是否有效 */
 const validInput = computed(() => Number.isInteger(yearInput.value) && (yearInput.value as number) >= 1);
@@ -276,6 +338,23 @@ function jumpTo(t: EraJumpTarget) {
   yearInput.value = t.year;
   month.value = t.month;
   day.value = t.day;
+}
+
+/** 跳转到搜索结果的年号元年 */
+function jumpToEra(item: EraSearchItem) {
+  jumpTo(item);
+}
+
+/** 搜索结果的跳转提示文本 */
+function searchJumpText(item: EraSearchItem): string {
+  const y = item.bc ? `公元前 ${item.year} 年` : `${item.year} 年`;
+  return `${item.dynasty} ${item.name}（${y}${item.month} 月 ${item.day} 日）`;
+}
+
+/** 回车时跳转到第一个搜索结果 */
+function jumpToFirstSearchResult() {
+  const first = searchResults.value[0];
+  if (first) jumpToEra(first);
 }
 
 /** 输入日期的展示文本 */

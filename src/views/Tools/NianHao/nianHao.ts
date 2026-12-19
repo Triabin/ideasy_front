@@ -114,6 +114,15 @@ export interface EraJumpTarget {
   name: string;
 }
 
+/** 年号搜索结果 */
+export interface EraSearchItem extends EraJumpTarget {
+  /** 年号起止展示文本，如「前 140 年 — 前 135 年」 */
+  span: string;
+  note?: string;
+  /** 干支搜索命中的公历年展示文本，如「公元 730 年」；按年号/皇帝搜索时为空 */
+  matchYearText?: string;
+}
+
 export type QueryStatus = 'ok' | 'before' | 'ended' | 'gap';
 
 export interface QueryResult {
@@ -271,6 +280,82 @@ function buildEntries(): EraEntry[] {
 /** 全部年号记录（约数百条，启动时展平一次） */
 export const ERA_ENTRIES: EraEntry[] = buildEntries();
 
+/** 把年号记录转换为跳转目标 */
+function toJumpTarget(entry: EraEntry): EraJumpTarget {
+  return {
+    bc: entry.start.y <= 0,
+    year: entry.from,
+    month: entry.start.m,
+    day: entry.start.d,
+    dynasty: entry.dynasty,
+    emperor: entry.emperor,
+    name: entry.name
+  };
+}
+
+/** 识别关键字是否为干支纪年（可带「年」后缀，如「庚午」「庚午年」） */
+function parseGanzhi(keyword: string): string | undefined {
+  const q = keyword.replace(/年$/, '');
+  if (q.length !== 2) return undefined;
+  const gan = TIAN_GAN.indexOf(q[0]);
+  const zhi = DI_ZHI.indexOf(q[1]);
+  // 干支纪年只取同奇偶的天干地支组合，甲丑之类的组合并不存在
+  if (gan < 0 || zhi < 0 || gan % 2 !== zhi % 2) return undefined;
+  return q;
+}
+
+/**
+ * 按干支年搜索：干支每 60 年循环一次，列出覆盖范围内每个该干支年份当年行用的年号
+ */
+function searchByGanzhi(ganzhi: string): EraSearchItem[] {
+  const result: EraSearchItem[] = [];
+  for (let astro = EARLIEST.y; astro <= NIANHAO_END.y; astro++) {
+    if (ganzhiOf(astro) !== ganzhi) continue;
+    // 同一年份内按正统序列排序，与主查询的并立政权顺序保持一致
+    const hits = ERA_ENTRIES
+      .filter(e => e.start.y <= astro && astro <= e.end.y)
+      .sort((a, b) => orthodoxRankOf(a.dynasty) - orthodoxRankOf(b.dynasty) || cmpDate(a.start, b.start));
+    const yearStart: DatePoint = { y: astro, m: 1, d: 1 };
+    for (const e of hits) {
+      // 跳转日期取年号起始日与当年元旦中较晚者，保证跳转后仍行用该年号
+      const jump = cmpDate(e.start, yearStart) > 0 ? e.start : yearStart;
+      result.push({
+        ...toJumpTarget(e),
+        bc: jump.y <= 0,
+        year: jump.y <= 0 ? 1 - jump.y : jump.y,
+        month: jump.m,
+        day: jump.d,
+        span: formatSpan(e),
+        note: e.note,
+        matchYearText: formatGongyuan(astro <= 0, astro <= 0 ? 1 - astro : astro)
+      });
+    }
+  }
+  return result;
+}
+
+/**
+ * 按关键字搜索年号，支持年号名称、皇帝姓名与干支纪年
+ * - 年号/皇帝：年号完全匹配优先，其次年号包含、皇帝包含，再按起始时间先后排列；
+ * - 干支（如「庚午」）：列出每个该干支年份当年行用的年号，按年份先后排列
+ * @param keyword 搜索关键字，空白字符串返回空结果
+ */
+export function searchEras(keyword: string): EraSearchItem[] {
+  const q = keyword.trim();
+  if (!q) return [];
+  const ganzhi = parseGanzhi(q);
+  if (ganzhi) return searchByGanzhi(ganzhi);
+  const rankOf = (e: EraEntry): number =>
+    e.name === q ? 0 : e.name.includes(q) ? 1 : e.emperor.includes(q) ? 2 : -1;
+  return ERA_ENTRIES
+    .map(e => ({ entry: e, rank: rankOf(e) }))
+    .filter(x => x.rank >= 0)
+    .sort((a, b) => a.rank - b.rank
+      || cmpDate(a.entry.start, b.entry.start)
+      || orthodoxRankOf(a.entry.dynasty) - orthodoxRankOf(b.entry.dynasty))
+    .map(({ entry }) => ({ ...toJumpTarget(entry), span: formatSpan(entry), note: entry.note }));
+}
+
 /**
  * 沿年号时间轴查找离给定日期最近的一个年号起始日
  * @param dir -1 表示向前找（起始日早于给定日期的最近一个），1 表示向后找
@@ -294,15 +379,7 @@ export function findEraStart(bc: boolean, year: number, month: number, day: numb
     }
   }
   if (!best) return undefined;
-  return {
-    bc: best.start.y <= 0,
-    year: best.from,
-    month: best.start.m,
-    day: best.start.d,
-    dynasty: best.dynasty,
-    emperor: best.emperor,
-    name: best.name
-  };
+  return toJumpTarget(best);
 }
 
 /** 数据覆盖的时间范围（用于页面展示） */
