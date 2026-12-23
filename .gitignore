@@ -17,6 +17,7 @@ pnpm-workspace.yaml
 .vscode/*
 !.vscode/extensions.json
 .idea
+.openidea
 .DS_Store
 *.suo
 *.ntvs*
