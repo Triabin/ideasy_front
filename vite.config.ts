@@ -23,5 +23,28 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 3000,
+  },
+
+  build: {
+    /**
+     * OpenCC 简→繁词库是体积约 1.1 MB 的静态字典数据，本身无法再拆分，
+     * 且已改为按需动态加载（不进入首屏），因此把告警阈值放宽到词库体积之上，
+     * 其余业务代码仍按默认 500 kB 标准约束
+     */
+    chunkSizeWarningLimit: 1200,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            /** 框架与状态管理拆为独立 chunk，便于长期缓存并缩小主包体积 */
+            {
+              name: 'vue-vendor',
+              test: /[\\/]node_modules[\\/](?:vue|@vue|vue-router|pinia|pinia-plugin-persistedstate)[\\/]/,
+              priority: 2
+            }
+          ]
+        }
+      }
+    }
   }
 });

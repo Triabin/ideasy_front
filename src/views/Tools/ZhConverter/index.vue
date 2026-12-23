@@ -166,7 +166,6 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 import CopyBtn from '@/components/CopyBtn';
-import OpenCC from 'opencc-js';
 import { clickDownload, popupToast } from '@/common/utils.ts';
 import useFullScreenDropFile from '@/composables/useFullScreenDropFile.ts';
 
@@ -301,17 +300,24 @@ watch(direction, (dir) => {
   variantKey.value = dir === 's2t' ? 'twp' : 'twp2s';
 });
 
-/** 转换器缓存，避免每次输入都重新构建词库 */
-const converterCache = new Map<string, (text: string) => string>();
+/** OpenCC 词库按方向拆分，简→繁与繁→简的词库互相独立，首次转换时才按需加载 */
+const PRESET_LOADERS = {
+  s2t: () => import('opencc-js/cn2t'),
+  t2s: () => import('opencc-js/t2cn')
+};
 
-const convertText = (text: string, option: ConvertOption): string => {
+/** 转换器缓存，避免每次输入都重新构建词库 */
+const converterCache = new Map<string, Promise<(text: string) => string>>();
+
+const loadConverter = (option: ConvertOption): Promise<(text: string) => string> => {
   const cacheKey = `${option.from}->${option.to}`;
   let converter = converterCache.get(cacheKey);
   if (!converter) {
-    converter = OpenCC.Converter({ from: option.from, to: option.to });
+    const loader = option.from === 'cn' ? PRESET_LOADERS.s2t : PRESET_LOADERS.t2s;
+    converter = loader().then(mod => mod.Converter({ from: option.from, to: option.to }));
     converterCache.set(cacheKey, converter);
   }
-  return converter(text);
+  return converter;
 };
 
 /** 按换行 / 句末标点切分文本，避免单次转换占用过多内存 */
@@ -360,9 +366,11 @@ const runConvert = async (taskId: number) => {
   const chunks = splitText(text, CHUNK_SIZE);
   const parts: string[] = [];
   try {
+    const convert = await loadConverter(option);
+    if (taskId !== convertTaskId) return;
     for (let i = 0; i < chunks.length; i++) {
       if (taskId !== convertTaskId) return;
-      parts.push(convertText(chunks[i], option));
+      parts.push(convert(chunks[i]));
       progress.value = (i + 1) / chunks.length;
       // 让出主线程，使进度能够刷新并保持页面可响应
       await new Promise(resolve => setTimeout(resolve, 0));
