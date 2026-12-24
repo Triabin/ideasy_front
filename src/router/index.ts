@@ -1,8 +1,8 @@
 /**
  * 按照目录../views下子路径的目录层级生成路由，例如../views/Home目录下，有一个index.vue和一个_page.ts文件，
- * index.vue为Home页面内容，_page.ts默认到处一个JSON对象，该对象内容为路由的meta字段值，生成的路由为/home，
+ * index.vue为Home页面内容，_page.ts默认导出一个JSON对象，该对象内容为路由的meta字段值，生成的路由为/home，
  * 路由名称为Home。如果Home还有其他子路径，则生成规则相同，只不过路由前面都有/home/
- * 特殊说明：路由 / 重定向到 /home
+ * 特殊说明：路由 / 重定向到 /home（手动加一个重定向根目录到/home的路由到routes中）
  */
 import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router';
 import { setupRouteAnalytics } from '@/plugins/analytics.ts';

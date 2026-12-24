@@ -3,7 +3,7 @@
   <div class="w-full flex flex-col gap-4 p-4 overflow-y-auto">
     <h1 class="w-full text-center text-3xl mt-2">随机家谱</h1>
     <p class="text-sm opacity-70 text-center max-w-3xl self-center">
-      按代数、姓氏、字辈与各代男女数量规则随机生成父系家族树，支持展开 / 折叠、路径高亮、手动或自动换名、删除后代与查看指定分支，并可导出 PNG 图片。
+      按代数、姓氏、字辈与各代男女数量规则随机生成父系家族树，支持展开 / 折叠、路径高亮、手动或自动换名、删除后代与查看指定分支，并可导出 PNG、SVG 和 Mermaid。
     </p>
 
     <!-- 生成设置 -->
@@ -108,11 +108,20 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs opacity-50 shrink-0">导出当前可见家谱：</span>
-          <button class="btn btn-outline btn-xs shrink-0" :disabled="!roots.length || exportingImage"
-                  title="把当前展开的家谱绘制成 PNG 图片下载" @click="exportImage">
-            {{ exportingImage ? '导出中…' : '导出图片 PNG' }}
+          <span class="text-xs opacity-80 shrink-0">导出家谱：</span>
+          <button class="btn btn-outline btn-xs shrink-0" :disabled="!roots.length || exporting"
+                  title="把当前可见家谱绘制成 PNG 图片下载" @click="exportFamily('png')">
+            {{ exporting ? '导出中…' : '导出图片 PNG' }}
           </button>
+          <button class="btn btn-outline btn-xs shrink-0" :disabled="!roots.length || exporting"
+                  title="把当前可见家谱保存为可无限缩放的 SVG 矢量图" @click="exportFamily('svg')">
+            导出矢量图 SVG
+          </button>
+          <button class="btn btn-outline btn-xs shrink-0" :disabled="!roots.length || exporting"
+                  title="把当前可见家谱保存为 Mermaid flowchart 源码（.mmd）" @click="exportFamily('mermaid')">
+            导出 Mermaid
+          </button>
+          <p v-if="exportVisibilityHint" class="basis-full text-xs text-warning indent-2">{{ exportVisibilityHint }}</p>
         </div>
       </div>
     </div>
@@ -307,7 +316,14 @@ import {
   type GenderCountRule,
   type GenerationCountRules,
 } from './familyData';
-import { exportFamilyImage, exportImageFileName } from './familyExport';
+import {
+  exportFamilyImage,
+  exportFamilyMermaid,
+  exportFamilySvg,
+  exportImageFileName,
+  exportMermaidFileName,
+  exportSvgFileName,
+} from './familyExport';
 
 const generations = ref(8);
 const surname = ref('朱');
@@ -330,8 +346,8 @@ const renameGivenName = ref('');
 const deleteDialogRef = ref<HTMLDialogElement | null>(null);
 const deletingMember = ref<FamilyMember | null>(null);
 const previewDialogRef = ref<HTMLDialogElement | null>(null);
-/** 图片导出进行中，避免重复点击 */
-const exportingImage = ref(false);
+/** 导出进行中，避免重复点击 */
+const exporting = ref(false);
 
 /** 整棵树已使用的姓名，用于保证姓名唯一，隐藏分支也计入 */
 let usedNames = new Set<string>();
@@ -368,6 +384,16 @@ const generationCharError = computed(() => {
 
 /** 纵向树布局：按代分行，折叠或隐藏分支时自动重排 */
 const layout = computed(() => layoutFamilyTree(roots.value));
+
+/** 导出按钮下方的可见性提示，分别说明折叠、隐藏或两者同时存在 */
+const exportVisibilityHint = computed(() => {
+  const collapsed = layout.value.nodes.some(node =>
+    !node.member.expanded && node.member.children.some(child => !child.branchHidden));
+  const hidden = !!focusedBranchId.value;
+  if (!collapsed && !hidden) return '';
+  const description = collapsed && hidden ? '折叠分支和隐藏分支' : collapsed ? '折叠分支' : '隐藏分支';
+  return `当前存在${description}，导出仅包含当前可见视图`;
+});
 
 /** 树画布横向滚动容器 */
 const treeScrollRef = ref<HTMLElement | null>(null);
@@ -498,17 +524,31 @@ const clearTree = () => {
   focusedBranchId.value = null;
 };
 
-/** 导出 PNG 图片：绘制当前可见的树布局 */
-const exportImage = async () => {
-  if (exportingImage.value) return;
-  exportingImage.value = true;
+/** 导出当前可见视图 */
+const exportFamily = async (format: 'png' | 'svg' | 'mermaid') => {
+  if (exporting.value) return;
+  exporting.value = true;
+  const visibleCount = layout.value.nodes.length;
+  const labels = {
+    png: 'PNG 图片',
+    svg: 'SVG 矢量图',
+    mermaid: 'Mermaid 源码',
+  } as const;
+  const label = labels[format];
+
   try {
-    await exportFamilyImage(layout.value, exportImageFileName(surname.value, total.value));
-    popupToast('已导出 PNG 图片', { type: 'success', duration: 1500 });
+    if (format === 'png') {
+      await exportFamilyImage(layout.value, exportImageFileName(surname.value, visibleCount));
+    } else if (format === 'svg') {
+      exportFamilySvg(layout.value, exportSvgFileName(surname.value, visibleCount));
+    } else {
+      exportFamilyMermaid(layout.value, exportMermaidFileName(surname.value, visibleCount));
+    }
+    popupToast(`已导出 ${label}`, { type: 'success', duration: 1500 });
   } catch (e: any) {
-    popupToast(e?.message ?? '导出图片失败', { type: 'error', duration: 2500 });
+    popupToast(e?.message ?? `导出${label}失败`, { type: 'error', duration: 2500 });
   } finally {
-    exportingImage.value = false;
+    exporting.value = false;
   }
 };
 
