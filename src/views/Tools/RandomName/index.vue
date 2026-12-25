@@ -123,6 +123,20 @@
         </div>
       </div>
     </div>
+
+    <!-- 百家姓：每 4 字一句、每行至多 4 句 -->
+    <div class="card bg-base-200 shadow-sm">
+      <div class="card-body gap-2">
+        <h2 class="card-title text-base justify-center"
+            style="font-family: 'STBaoliSC-Regular', 'LiSu', '隶书', 'STLiti', '华文隶书', 'FZLiShu-S01S', '方正隶书简体', sans-serif;"
+        >百家姓</h2>
+        <div class="flex flex-col items-center gap-1 py-1 text-md leading-loose opacity-80"
+             style="font-family: '行楷', 'STXingkai', '华文行楷', 'Xingkai SC', 'FZXingKai-S04', 'STKaiti', serif;"
+        >
+          <p v-for="(line, idx) in SURNAME_LINES" :key="idx" class="whitespace-nowrap tracking-wide">{{ line }}</p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -131,10 +145,22 @@ import Copy from '@/components/icons/Copy.vue';
 import Copied from '@/components/icons/Copied.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { copyText, popupToast, clickDownload } from '@/common/utils';
+import hundredSurnames from '@/assets/data/handredSurnames.json';
 import { randomName, type GenName, type Gender, type SurnameMode } from './nameData';
 
 /** 单次最多生成数量 */
 const MAX_COUNT = 200;
+
+/** 百家姓：按顺序连排后每 4 字一句、每行至多 4 句 */
+const SURNAME_LINES = (() => {
+  const chars = Array.from(hundredSurnames.join(''));
+  const phrases: string[] = [];
+  for (let i = 0; i < chars.length; i += 4) phrases.push(chars.slice(i, i + 4).join(''));
+  phrases.push('百家姓终');
+  const lines: string[] = [];
+  for (let i = 0; i < phrases.length; i += 4) lines.push(phrases.slice(i, i + 4).join(' '));
+  return lines;
+})();
 
 const GENDERS = [
   { value: 'any', label: '随机' },
