@@ -7,7 +7,7 @@
       <p class="text-sm text-base-content/70">
         自动收录
         <code class="rounded bg-base-200 px-1 py-0.5 font-mono text-[0.85em]">@/components/icons</code>
-        目录下全部 <b class="text-primary">{{ icons.length }}</b> 个图标；鼠标悬浮图标可复制引用路径或大驼峰组件标签。
+        目录下全部 <b class="text-primary">{{ icons.length }}</b> 个图标；鼠标悬浮图标可复制引用路径或组件标签（标签名直接使用文件名）。
       </p>
     </div>
 
@@ -16,47 +16,47 @@
       <div
         v-for="item in icons"
         :key="item.name"
-        class="group relative flex flex-col items-center justify-center gap-2 rounded-xl border border-base-300 bg-base-200/60 p-4
+        class="icon-cell relative flex flex-col items-center justify-center gap-2 rounded-xl border border-base-300 bg-base-200/60 p-4
                outline-none transition-colors duration-200 hover:border-primary focus-visible:border-primary"
         tabindex="0"
         :title="item.name"
-        @click="onCardClick(item.name)"
       >
         <component :is="item.component" class="size-9"/>
         <span class="w-full truncate text-center font-mono text-xs text-base-content/60">{{ item.name }}</span>
 
-        <!-- 悬浮操作层：桌面端 hover / 键盘聚焦显示；触屏（无 hover）点击卡片切换显示 -->
-        <div
-          class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-base-100/90 p-2 backdrop-blur-sm
-                 opacity-0 pointer-events-none transition-opacity duration-200
-                 group-hover:opacity-100 group-focus-within:opacity-100
-                 group-hover:pointer-events-auto group-focus-within:pointer-events-auto"
-          :class="{ 'opacity-100 pointer-events-auto': activeName === item.name }"
-          @click.stop
-        >
-          <CopyBtn
-            class="w-full"
-            :value="item.importPath"
-            label="引用路径"
-            title="复制引用路径（@/components/icons/xxx.vue）"
-            popup-toast="on"
-          />
-          <CopyBtn
-            class="w-full"
-            :value="item.tag"
-            label="组件标签"
+        <!-- 悬浮操作层：左右平分并充满整个卡片，左侧复制引用路径，右侧复制组件标签（参考分享弹窗） -->
+        <div class="split-actions absolute inset-0 z-10 grid grid-cols-2 divide-x divide-base-300 overflow-hidden
+                    rounded-xl bg-base-100/95 backdrop-blur-sm">
+          <button
+            type="button"
+            class="flex cursor-pointer flex-col items-center justify-center gap-1.5 transition-colors hover:bg-base-200"
+            :title="`复制引用路径：${item.importPath}`"
+            @click="copyValue(item.importPath, `${item.name}:path`)"
+          >
+            <Copied v-if="copiedKey === `${item.name}:path`" class="size-5 fill-success"/>
+            <Copy v-else class="size-5 opacity-70"/>
+            <span class="text-[11px]">{{ copiedKey === `${item.name}:path` ? '已复制' : '引用路径' }}</span>
+          </button>
+          <button
+            type="button"
+            class="flex cursor-pointer flex-col items-center justify-center gap-1.5 transition-colors hover:bg-base-200"
             :title="`复制大驼峰组件标签：${item.tag}`"
-            popup-toast="on"
-          />
+            @click="copyValue(item.tag, `${item.name}:tag`)"
+          >
+            <Copied v-if="copiedKey === `${item.name}:tag`" class="size-5 fill-success"/>
+            <Copy v-else class="size-5 opacity-70"/>
+            <span class="text-[11px]">{{ copiedKey === `${item.name}:tag` ? '已复制' : '组件标签' }}</span>
+          </button>
         </div>
       </div>
     </div>
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
-import type { Component } from 'vue';
-import CopyBtn from '@/components/CopyBtn';
+import Copy from '@/components/icons/Copy.vue';
+import Copied from '@/components/icons/Copied.vue';
+import { computed, onBeforeUnmount, ref, type Component } from 'vue';
+import { copyText, popupToast } from '@/common/utils';
 
 /**
  * 自动收集 src/components/icons 下的所有图标组件。
@@ -65,48 +65,68 @@ import CopyBtn from '@/components/CopyBtn';
 const iconModules = import.meta.glob('../../components/icons/*.vue', { eager: true });
 
 interface IconItem {
-  /** 大驼峰组件名（即组件标签名） */
+  /** 卡片展示名（直接使用文件名，不含扩展名） */
   name: string;
   /** 组件引用路径（项目内 @ 别名形式） */
   importPath: string;
-  /** 可直接粘贴到模板中的组件标签 */
+  /** 可直接粘贴到模板中的组件标签（直接使用文件名，不做驼峰转换） */
   tag: string;
   /** 图标组件 */
   component: Component;
-}
-
-/**
- * 将文件名统一转换为大驼峰（PascalCase），
- * 兼容 kebab-case / snake_case / camelCase 等命名（现有文件名本身即大驼峰）
- */
-function toPascalCase(fileName: string): string {
-  return fileName
-    .split(/[^a-zA-Z0-9]+/)
-    .filter(Boolean)
-    .map(segment => segment.charAt(0).toUpperCase() + segment.slice(1))
-    .join('');
 }
 
 const icons = computed<IconItem[]>(() =>
   Object.entries(iconModules)
     .map(([filePath, module]) => {
       const fileName = filePath.split('/').pop()?.replace(/\.vue$/, '') ?? '';
-      const name = toPascalCase(fileName);
       return {
-        name,
+        name: fileName,
         importPath: `@/components/icons/${fileName}.vue`,
-        tag: `<${name} />`,
+        tag: `<${fileName} />`,
         component: (module as { default: Component }).default,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 );
 
-/** 触屏设备点击卡片时展开的操作项（桌面端走 hover，不需要该状态） */
-const activeName = ref<string | null>(null);
-const onCardClick = (name: string): void => {
-  if (window.matchMedia('(pointer: coarse)').matches) {
-    activeName.value = activeName.value === name ? null : name;
+/** 当前已复制的操作（key 为「组件名:path|tag」），用于按钮内图标反馈 */
+const copiedKey = ref('');
+let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** 复制并在对应半区给出图标与 toast 反馈 */
+const copyValue = async (text: string, key: string): Promise<void> => {
+  if (!text) return;
+  try {
+    await copyText(text);
+    copiedKey.value = key;
+    popupToast(`已复制 ${text}`, { type: 'success', duration: 1500 });
+    copyTimer && clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => (copiedKey.value = ''), 1500);
+  } catch (e) {
+    popupToast(e instanceof Error ? e.message : '复制失败', { type: 'error', duration: 2500 });
   }
 };
+onBeforeUnmount(() => copyTimer && clearTimeout(copyTimer));
 </script>
+<style lang="css" scoped>
+/* 悬浮操作层：默认隐藏；鼠标悬浮或键盘聚焦卡片时，左右两半充满整个卡片 */
+.split-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+@media (hover: hover) {
+  .icon-cell:hover .split-actions,
+  .icon-cell:focus-within .split-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* 触屏设备没有 hover，直接展示左右两个操作 */
+@media (hover: none) {
+  .split-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+</style>

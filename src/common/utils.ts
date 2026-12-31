@@ -303,7 +303,7 @@ export const popupToast = (
   type && types[type] && classList.push(types[type]);
   style && styles[style] && classList.push(styles[style]);
   alert.className = `alert ${classList.length > 0 ? classList.join(' ') : ''}`.trim();
-  alert.innerHTML = content;
+  alert.textContent = content;
   popupToastEl.appendChild(alert);
   setTimeout(() => {
     popupToastEl.removeChild(alert);
